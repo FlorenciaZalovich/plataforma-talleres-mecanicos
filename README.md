@@ -1,4 +1,3 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/kZjLLW-4)
 # Mini proyecto ISA1
 
 El objetivo del proyecto es aprender prácticas de gestión ágil mediante su aplicación en el prototipado de un producto.
@@ -20,14 +19,6 @@ Para el desarrollo del proyecto se deberá utilizar el marco de trabajo SCRUM. E
 - **Roles**: Product Owner, Scrum Master, Development team.
 - **Eventos**: Daily Scrum, Sprint Planning, Sprint Review, Sprint Retrospective.
 - **Artefactos**: Product Backlog, Sprint Backlog, Increment.
-
-# Integrantes del equipo
-
-| Nombre | Número de estudiante | Rol |
-|--------|---------------------|-----|
-| Florencia Zalovich | 244540 | Product Owner |
-| Lucía Perrotta | 282347 | Scrum Master |
-| Valentina Figueroa | 281715 | Development Team |
 
 # Iteraciones y esfuerzo
 
