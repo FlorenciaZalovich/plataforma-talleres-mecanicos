@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2d7a4f;
+    --green-light: #e8f5ee;
+    --green-dark: #1a5c38;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #ffffff;
+    --bg-subtle: #f9fafb;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-subtle);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2.5rem 2rem;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 820px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+  }
+  .screen.active { display: block; }
+
+  /* LOGIN */
+  .logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    gap: 0.25rem;
+  }
+
+  .logo svg {
+    width: 80px;
+    height: 60px;
+    margin-bottom: 0.5rem;
+  }
+
+  .logo-name {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-tagline {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.375rem;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus { border-color: var(--green); }
+
+  input::placeholder { color: #9ca3af; }
+
+  .input-wrapper { position: relative; }
+  .input-wrapper input { padding-right: 3rem; }
+
+  .input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--green);
+    display: flex;
+  }
+
+  .input-with-icon { padding-left: 2.75rem !important; }
+
+  .toggle-password {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 0;
+    display: flex;
+  }
+
+  .forgot {
+    text-align: right;
+    margin-top: 0.5rem;
+  }
+
+  .forgot a, .link {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .forgot a:hover, .link:hover { color: var(--green); }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    max-width: 460px;
+    padding: 0.9rem;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 1.5rem auto 0;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .bottom-text {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .bottom-text .link {
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  /* RECUPERAR */
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0;
+    margin-bottom: 2rem;
+  }
+
+  .back-btn:hover { color: var(--green); }
+
+  .lock-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .lock-box {
+    width: 72px;
+    height: 72px;
+    background: #e8e8e8;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rec-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .rec-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  .success-msg {
+    display: none;
+    background: var(--green-light);
+    border: 1px solid #86efac;
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+    color: var(--green-dark);
+    font-size: 0.875rem;
+    margin-top: 1rem;
+  }
+
+  .logo,
+  .form-group,
+  .bottom-text,
+  .rec-subtitle,
+  .success-msg,
+  .forgot {
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .back-btn,
+  .lock-wrap {
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (max-width: 900px) {
+    body { padding: 1.5rem 1rem; }
+    .screen { max-width: 680px; }
+  }
+
+  /* ROLE SELECTOR */
+  .role-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.625rem;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .role-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.625rem;
+    max-width: 460px;
+    margin: 0 auto 1.25rem;
+  }
+
+  .role-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 0.5rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .role-card:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-light);
+  }
+
+  .role-card.active {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .role-card svg {
+    transition: stroke 0.2s;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.75rem; }
+    .screen { padding: 1rem; border-radius: 12px; }
+    .logo-name { font-size: 1.7rem; }
+    .role-card { padding: 0.75rem 0.25rem; font-size: 0.75rem; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen active" id="screen-login">
+  <div class="logo">
+    <svg viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 35 C10 35 13 28 20 28 C25 28 28 32 35 32 C42 32 45 28 52 28 C59 28 62 35 62 35" stroke="#1a5c38" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+      <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+      <rect x="6" y="28" width="58" height="18" rx="5" fill="none" stroke="#0f3d26" stroke-width="1.5"/>
+      <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+      <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+      <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+    </svg>
+    <span class="logo-name">AutoService</span>
+    <span class="logo-tagline">Encontrá tu taller de confianza</span>
+  </div>
+
+  <span class="role-label">Elegí tu rol para comenzar</span>
+  <div class="role-selector">
+    <button class="role-card active" data-role="cliente" onclick="selectRole(this)" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      Cliente
+    </button>
+    <button class="role-card" data-role="taller" onclick="selectRole(this)" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </svg>
+      Taller
+    </button>
+    <button class="role-card" data-role="administrador" onclick="selectRole(this)" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      Administrador
+    </button>
+  </div>
+
+  <div class="form-group">
+    <label for="username">Usuario</label>
+    <input type="text" id="username" placeholder="nombre de usuario">
+  </div>
+
+  <div class="form-group">
+    <label for="password">Contraseña</label>
+    <div class="input-wrapper">
+      <input type="password" id="password" placeholder="••••••••">
+      <button class="toggle-password" onclick="togglePassword('password')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>
+      </button>
+    </div>
+    <div class="forgot">
+      <a onclick="showScreen('screen-recuperar')">¿Olvidaste tu contraseña?</a>
+    </div>
+  </div>
+
+<button class="btn-primary" onclick="iniciarSesion()">Iniciar sesión</button>
+
+<p class="bottom-text">¿No tenés cuenta? <span class="link" onclick="window.location.href='registro-usuario.html'">Registrate</span></p>
+</div>
+
+<!-- RECUPERAR CONTRASEÑA -->
+<div class="screen" id="screen-recuperar">
+  <button class="back-btn" onclick="showScreen('screen-login')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Recuperar contraseña
+  </button>
+
+  <div class="lock-wrap">
+    <div class="lock-box">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+  </div>
+
+  <p class="rec-subtitle">
+    Ingresá tu email y te enviaremos un enlace para restablecer tu contraseña.
+  </p>
+
+  <div class="form-group">
+    <label for="email-recuperar">Email</label>
+    <div class="input-wrapper">
+      <span class="input-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </span>
+      <input type="email" id="email-recuperar" class="input-with-icon" placeholder="tu@email.com">
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="enviarEnlace()">Enviar enlace</button>
+
+  <div class="success-msg" id="success-msg">
+    ✓ Revisá tu casilla de email, te enviamos el enlace.
+  </div>
+
+  <p class="bottom-text">¿Recordaste tu contraseña? <span class="link" onclick="showScreen('screen-login')">Iniciar sesión</span></p>
+</div>
+
+<!-- REGISTRO (placeholder para navegación) -->
+<div class="screen" id="screen-registro">
+  <button class="back-btn" onclick="showScreen('screen-login')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Volver
+  </button>
+  <p style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Pantalla de registro — a cargo de Florencia</p>
+</div>
+
+<script>
+  let selectedRole = 'cliente';
+
+  function selectRole(el) {
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedRole = el.dataset.role;
+  }
+
+  function iniciarSesion() {
+    if (selectedRole === 'taller') {
+      const tienePerfil = !!localStorage.getItem('autoserviceTallerProfile');
+      window.location.href = tienePerfil ? 'taller.html' : 'registroTaller.html';
+      return;
+    }
+    const routes = { cliente: 'panelCliente.html', administrador: 'admin.html' };
+    window.location.href = routes[selectedRole];
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  function enviarEnlace() {
+    const email = document.getElementById('email-recuperar').value;
+    if (email) {
+      document.getElementById('success-msg').style.display = 'block';
+    }
+  }
+</script>
+</body>
+</html>

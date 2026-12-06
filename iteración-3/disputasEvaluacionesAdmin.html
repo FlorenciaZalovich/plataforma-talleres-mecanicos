@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Disputas de evaluaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-soft: #f7f8fa;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --amber: #9a6700;
+    --amber-soft: #fff3d6;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1rem 1.5rem 2.5rem;
+  }
+  .page { max-width: 1080px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .back-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+    text-decoration: none; font-weight: 700; font-size: 1.1rem;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); margin-top: 0.35rem; font-size: 0.94rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 1.1rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 0.9rem;
+  }
+  .list { display: grid; gap: 0.75rem; }
+  .item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.85rem;
+    cursor: pointer;
+  }
+  .item:hover { border-color: #bbc5d2; }
+  .item.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.7rem; }
+  .title { font-size: 0.95rem; font-weight: 800; }
+  .meta { margin-top: 0.2rem; color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; }
+  .pill {
+    display: inline-flex; align-items: center; padding: 0.24rem 0.55rem;
+    border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.gray { background: #edf1f5; color: #516070; }
+
+  .detail-panel {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.9rem;
+  }
+  .detail-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 0.45rem; }
+  .detail-sub { color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; margin-bottom: 0.8rem; }
+  .parties { display: grid; gap: 0.6rem; }
+  .party {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.72rem;
+  }
+  .party h3 { font-size: 0.86rem; margin-bottom: 0.25rem; }
+  .party .score { font-size: 0.82rem; color: var(--accent); font-weight: 700; }
+  .party p { color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; margin-top: 0.2rem; }
+
+  .resolution-form { margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .field { display: grid; gap: 0.35rem; margin-bottom: 0.6rem; }
+  .field label { color: var(--text-muted); font-size: 0.79rem; font-weight: 700; }
+  .field select,
+  .field textarea,
+  .field input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.84rem;
+    padding: 0.55rem 0.6rem;
+  }
+  .field textarea { min-height: 88px; resize: vertical; }
+  .field select:focus,
+  .field textarea:focus,
+  .field input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 0.42rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.primary { border-color: var(--green); background: var(--green); color: #fff; }
+  .btn.danger { border-color: #d7a5a5; color: var(--red); }
+  .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+  .status {
+    display: none;
+    margin-top: 0.6rem;
+    border-radius: 10px;
+    padding: 0.6rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .status.show { display: block; }
+  .status.ok { background: #eef8f2; border: 1px solid #b9dec9; color: #1f5e3d; }
+  .status.error { background: #fcecec; border: 1px solid #e2b6b6; color: #8e3a3a; }
+  .empty {
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    padding: 0.85rem;
+    text-align: center;
+    font-size: 0.84rem;
+  }
+
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { body { padding: 1rem 0.75rem 1.3rem; } }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="quick-nav" aria-label="Navegación principal de administración">
+      <span class="nav-brand">
+        <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+          <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+          <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+          <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+          <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        </svg>
+        AutoService
+      </span>
+      <a class="quick-link" href="./admin.html">Inicio</a>
+      <a class="quick-link" href="./usuariosReportadosAdmin.html">Baja de usuarios</a>
+      <a class="quick-link" href="./disputasEvaluacionesAdmin.html">Resolución de disputas</a>
+      <a class="quick-link" href="./gestionReportesAdmin.html">Gestión de reportes</a>
+      <a class="quick-link" href="./eliminarServicio.html">Gestión de servicios</a>
+      <a class="quick-link" href="./historialAdmin.html">Historial</a>
+      <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+    </nav>
+    <div class="topbar">
+      <div>
+        <div class="page-title-row">
+          <div class="title-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+            </svg>
+          </div>
+          <h1>Resolución de disputas</h1>
+        </div>
+        <p class="subtitle">Comparación de versiones y cierre administrativo de cada caso.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="layout">
+        <div id="dispute-list" class="list" aria-label="Listado de disputas"></div>
+
+        <aside class="detail-panel" aria-label="Detalle y resolución de disputa">
+          <div id="detail-title" class="detail-title">Seleccioná una disputa</div>
+          <div id="detail-sub" class="detail-sub">Elegí un caso para ver el detalle de ambas partes y definir una resolución.</div>
+
+          <div id="parties" class="parties"></div>
+
+          <div class="resolution-form">
+            <div class="field">
+              <label for="resolution-action">Acción de resolución</label>
+              <select id="resolution-action">
+                <option value="">Seleccionar acción</option>
+                <option value="modificar">Modificar evaluación</option>
+                <option value="eliminar">Eliminar evaluación</option>
+              </select>
+            </div>
+
+            <div class="field" id="new-score-field" style="display:none;">
+              <label for="new-score">Nuevo puntaje final (1 a 5)</label>
+              <input id="new-score" type="number" min="1" max="5" step="1" placeholder="Ej: 4">
+            </div>
+
+            <div class="field">
+              <label for="resolution-reason">Justificación (obligatoria)</label>
+              <textarea id="resolution-reason" placeholder="Detallá la justificación de la resolución tomada."></textarea>
+            </div>
+
+            <div class="actions">
+              <button id="btn-resolve" class="btn primary" type="button">Resolver disputa</button>
+            </div>
+            <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      var DISPUTES_KEY = 'autoserviceAdminDisputes';
+      var HISTORY_KEY = 'autoserviceAdminHistory';
+      var RESOLUTION_NOTIFICATIONS_KEY = 'autoserviceDisputeResolutionNotifications';
+
+      var fallbackDisputes = [
+        {
+          id: 'dsp-01',
+          workshop: 'Taller El Gaucho',
+          user: 'Mauro P.',
+          service: 'Cambio de embrague',
+          userScore: 1,
+          userComment: 'El taller entregó el auto fuera de horario y no explicó el trabajo realizado.',
+          workshopScore: 4,
+          workshopComment: 'El servicio se completó correctamente; hubo demora por falta de repuesto del proveedor.',
+          status: 'Pendiente',
+          resolved: false,
+          resolution: null
+        },
+        {
+          id: 'dsp-02',
+          workshop: 'AutoFix Cordón',
+          user: 'Lucia S.',
+          service: 'Diagnóstico computarizado',
+          userScore: 2,
+          userComment: 'Me cobraron más de lo informado en la publicación inicial.',
+          workshopScore: 5,
+          workshopComment: 'Se informó el costo adicional antes de iniciar una prueba complementaria.',
+          status: 'Resuelta',
+          resolved: true,
+          resolution: { action: 'modificar', newScore: 3, reason: 'Ambas versiones son parcialmente válidas. Se ajusta la calificación a un punto intermedio.', by: 'Admin', atLabel: '01/06/2026 10:15' }
+        },
+        {
+          id: 'dsp-03',
+          workshop: 'Mecánica Norte',
+          user: 'Camila G.',
+          service: 'Cambio de batería',
+          userScore: 2,
+          userComment: 'El servicio tardó el doble de lo prometido y nadie me avisó de la demora.',
+          workshopScore: 4,
+          workshopComment: 'La demora se debió a un imprevisto con el proveedor de repuestos. Se intentó contactar al cliente.',
+          status: 'Pendiente',
+          resolved: false,
+          resolution: null
+        }
+      ];
+
+
+      var listEl = document.getElementById('dispute-list');
+      var detailTitleEl = document.getElementById('detail-title');
+      var detailSubEl = document.getElementById('detail-sub');
+      var partiesEl = document.getElementById('parties');
+      var actionEl = document.getElementById('resolution-action');
+      var reasonEl = document.getElementById('resolution-reason');
+      var scoreFieldEl = document.getElementById('new-score-field');
+      var scoreEl = document.getElementById('new-score');
+      var resolveBtn = document.getElementById('btn-resolve');
+      var statusEl = document.getElementById('status-msg');
+
+      var state = {
+        disputes: loadDisputes(),
+        selectedId: null
+      };
+
+      function readJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function loadDisputes() {
+        var base  = fallbackDisputes.map(function(d) { return Object.assign({}, d); });
+        var saved = readJson(DISPUTES_KEY, []);
+        if (Array.isArray(saved)) {
+          saved.forEach(function(s) {
+            if (!s || !s.id) return;
+            for (var i = 0; i < base.length; i++) {
+              if (base[i].id === s.id && s.resolved) { base[i] = Object.assign({}, s); break; }
+            }
+          });
+        }
+        return base;
+      }
+
+      function saveDisputes() {
+        writeJson(DISPUTES_KEY, state.disputes);
+      }
+
+      function nowIso() {
+        return new Date().toISOString();
+      }
+
+      function nowLabel() {
+        return new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+      }
+
+      function selectedDispute() {
+        if (!state.selectedId) return null;
+        return state.disputes.find(function (d) { return d.id === state.selectedId; }) || null;
+      }
+
+      function statusPillClass(status, resolved) {
+        if (resolved) return 'gray';
+        if ((status || '').toLowerCase().indexOf('anal') >= 0) return 'green';
+        return 'amber';
+      }
+
+      function showStatus(message, isError) {
+        statusEl.textContent = message;
+        statusEl.className = 'status show ' + (isError ? 'error' : 'ok');
+      }
+
+      function clearStatus() {
+        statusEl.className = 'status';
+        statusEl.textContent = '';
+      }
+
+      function clearForm() {
+        actionEl.value = '';
+        reasonEl.value = '';
+        scoreEl.value = '';
+        scoreFieldEl.style.display = 'none';
+      }
+
+      function renderList() {
+        if (!state.disputes.length) {
+          listEl.innerHTML = '<div class="empty">No hay disputas de evaluaciones registradas.</div>';
+          return;
+        }
+
+        listEl.innerHTML = state.disputes.map(function (item) {
+          var selectedClass = item.id === state.selectedId ? ' selected' : '';
+          var status = item.resolved ? 'Resuelta' : item.status;
+          var pillClass = statusPillClass(item.status, item.resolved);
+          return (
+            '<article class="item' + selectedClass + '" data-id="' + item.id + '">' +
+              '<div class="item-head">' +
+                '<div>' +
+                  '<div class="title">' + item.workshop + ' vs. ' + item.user + '</div>' +
+                '</div>' +
+                '<span class="pill ' + pillClass + '">' + status + '</span>' +
+              '</div>' +
+              '<div class="meta" style="margin-top:0.35rem;display:flex;flex-direction:column;gap:0.15rem;">' +
+                '<span><strong>Servicio:</strong> ' + item.service + '</span>' +
+                '<span><strong>Taller:</strong> ' + item.workshop + '</span>' +
+                '<span><strong>Cliente:</strong> ' + item.user + '</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderDetail() {
+        clearStatus();
+        var dispute = selectedDispute();
+
+        if (!dispute) {
+          detailTitleEl.textContent = 'Selecciona una disputa';
+          detailSubEl.textContent = 'Elegi un caso para ver el detalle de ambas partes y definir una resolución.';
+          partiesEl.innerHTML = '';
+          resolveBtn.disabled = false;
+          clearForm();
+          return;
+        }
+
+        detailTitleEl.textContent = dispute.workshop + ' vs. ' + dispute.user;
+        detailSubEl.textContent = 'Servicio disputado: ' + dispute.service;
+
+        partiesEl.innerHTML =
+          '<article class="party">' +
+            '<h3>Version del usuario (' + dispute.user + ')</h3>' +
+            '<div class="score">Calificacion reportada: ' + dispute.userScore + '/5</div>' +
+            '<p>' + dispute.userComment + '</p>' +
+          '</article>' +
+          '<article class="party">' +
+            '<h3>Version del taller (' + dispute.workshop + ')</h3>' +
+            '<div class="score">Calificacion reportada: ' + dispute.workshopScore + '/5</div>' +
+            '<p>' + dispute.workshopComment + '</p>' +
+          '</article>';
+
+        if (dispute.resolved && dispute.resolution) {
+          var extra = dispute.resolution.action === 'modificar'
+            ? 'Accion aplicada: modificar evaluacion. Nuevo puntaje: ' + dispute.resolution.newScore + '/5.'
+            : 'Accion aplicada: eliminar evaluacion.';
+          partiesEl.innerHTML +=
+            '<article class="party">' +
+              '<h3>Resolucion registrada</h3>' +
+              '<div class="score">Resuelta el ' + (dispute.resolution.atLabel || '-') + '</div>' +
+              '<p>' + extra + ' Justificacion: ' + dispute.resolution.reason + '</p>' +
+            '</article>';
+
+          resolveBtn.disabled = true;
+          showStatus('Esta disputa ya fue resuelta y no puede volver a disputarse.', true);
+        } else {
+          resolveBtn.disabled = false;
+        }
+      }
+
+      function pushHistory(dispute, action, reason, newScore, adminName) {
+        var history = readJson(HISTORY_KEY, []);
+        var title = action === 'modificar'
+          ? 'Disputa resuelta: evaluacion modificada'
+          : 'Disputa resuelta: evaluacion eliminada';
+
+        var detail = 'Caso ' + dispute.workshop + ' vs. ' + dispute.user + ' · Servicio: ' + dispute.service +
+          ' · Justificacion: ' + reason;
+        if (action === 'modificar') {
+          detail += ' · Nuevo puntaje final: ' + newScore + '/5';
+        }
+
+        history.push({
+          type: 'resolucion_disputa',
+          title: title,
+          detail: detail,
+          admin: adminName,
+          atISO: nowIso(),
+          atLabel: nowLabel()
+        });
+        writeJson(HISTORY_KEY, history);
+      }
+
+      function pushNotifications(dispute, action, reason, newScore, adminName) {
+        var rows = readJson(RESOLUTION_NOTIFICATIONS_KEY, []);
+        var actionText = action === 'modificar'
+          ? 'La evaluacion fue modificada por administracion. Nuevo puntaje final: ' + newScore + '/5.'
+          : 'La evaluacion fue eliminada por administracion.';
+
+        var base = 'Resolucion de disputa para el servicio "' + dispute.service + '". ' + actionText + ' Justificacion: ' + reason;
+
+        rows.push({
+          recipientType: 'usuario',
+          recipientName: dispute.user,
+          caseId: dispute.id,
+          message: base,
+          by: adminName,
+          atISO: nowIso(),
+          atLabel: nowLabel()
+        });
+
+        rows.push({
+          recipientType: 'taller',
+          recipientName: dispute.workshop,
+          caseId: dispute.id,
+          message: base,
+          by: adminName,
+          atISO: nowIso(),
+          atLabel: nowLabel()
+        });
+
+        writeJson(RESOLUTION_NOTIFICATIONS_KEY, rows);
+      }
+
+      function resolveDispute() {
+        var dispute = selectedDispute();
+        if (!dispute) {
+          showStatus('Selecciona una disputa para resolver.', true);
+          return;
+        }
+
+        if (dispute.resolved) {
+          showStatus('Esta disputa ya fue resuelta y no puede volver a disputarse.', true);
+          return;
+        }
+
+        var action = actionEl.value;
+        var reason = (reasonEl.value || '').trim();
+        var newScore = (scoreEl.value || '').trim();
+
+        if (!action) {
+          showStatus('Selecciona una accion de resolucion.', true);
+          return;
+        }
+
+        if (!reason) {
+          showStatus('Debes ingresar una justificacion para resolver la disputa.', true);
+          return;
+        }
+
+        if (action === 'modificar') {
+          var scoreNum = Number(newScore);
+          if (!newScore || Number.isNaN(scoreNum) || scoreNum < 1 || scoreNum > 5) {
+            showStatus('Para modificar la evaluacion debes indicar un nuevo puntaje entre 1 y 5.', true);
+            return;
+          }
+        }
+
+        var confirmText = action === 'modificar'
+          ? 'Confirmas modificar la evaluacion y cerrar la disputa?'
+          : 'Confirmas eliminar la evaluacion y cerrar la disputa?';
+
+        if (!window.confirm(confirmText)) {
+          showStatus('Resolucion cancelada por el administrador.', true);
+          return;
+        }
+
+        var adminName = localStorage.getItem('autoservice_user_name') || 'Administrador';
+        dispute.resolved = true;
+        dispute.status = 'Resuelta';
+        dispute.resolution = {
+          action: action,
+          reason: reason,
+          newScore: action === 'modificar' ? Number(newScore) : null,
+          by: adminName,
+          atISO: nowIso(),
+          atLabel: nowLabel()
+        };
+
+        pushNotifications(dispute, action, reason, dispute.resolution.newScore, adminName);
+        pushHistory(dispute, action, reason, dispute.resolution.newScore, adminName);
+        saveDisputes();
+
+        clearForm();
+        renderList();
+        renderDetail();
+        showStatus('Disputa resuelta. Se notifico a ambas partes y se registro en historial.', false);
+      }
+
+      listEl.addEventListener('click', function (event) {
+        var card = event.target.closest('[data-id]');
+        if (!card) return;
+        state.selectedId = card.getAttribute('data-id');
+        clearForm();
+        renderList();
+        renderDetail();
+      });
+
+      actionEl.addEventListener('change', function () {
+        scoreFieldEl.style.display = actionEl.value === 'modificar' ? 'block' : 'none';
+        if (actionEl.value !== 'modificar') scoreEl.value = '';
+      });
+
+      resolveBtn.addEventListener('click', resolveDispute);
+
+      renderList();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>

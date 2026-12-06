@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Editar perfil del taller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 2rem 1.5rem 2.5rem;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .topbar > div {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; color: var(--text); }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-top: 0.4rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: -1;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+    padding: 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .back-link:hover {
+    border-color: var(--text);
+    background: #f3f4f6;
+  }
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  .container {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .field.schedule,
+  .field.days {
+    grid-column: 1 / -1;
+  }
+
+  .field.full {
+    grid-column: 1 / -1;
+  }
+
+  .two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-size: 15px;
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--green);
+  }
+
+  textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 1.35rem;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #d1d5db;
+    transition: 0.2s;
+    border-radius: 28px;
+  }
+
+  .slider:before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    top: 4px;
+    background: #fff;
+    transition: 0.2s;
+    border-radius: 50%;
+  }
+
+  .switch input:checked + .slider { background: var(--green); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  .days-grid,
+  .brands-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip-btn {
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    background: #f3f4f6;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chip-btn.active {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+  }
+
+  .add-chip-btn {
+    min-width: 32px;
+    padding: 6px 11px;
+    font-weight: 700;
+    color: var(--green-dark);
+    border-style: dashed;
+    background: #eef7ef;
+  }
+
+  .add-chip-btn:hover {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+
+  .add-brand-inline {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .add-brand-inline input {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .add-brand-inline button {
+    border: none;
+    border-radius: 10px;
+    background: var(--green);
+    color: #fff;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 160px;
+  }
+
+  .btn.primary {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+  }
+
+  .btn.primary:hover {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+  }
+
+  .save-message {
+    display: none;
+    margin-top: 0.85rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid #b9dec9;
+    background: #eef8f2;
+    color: #1f5e3d;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .save-message.error {
+    border-color: #e2b6b6;
+    background: #fcecec;
+    color: #8e3a3a;
+  }
+
+  .save-message.show {
+    display: block;
+  }
+
+  @media (max-width: 760px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .two-cols { grid-template-columns: 1fr; }
+    .actions { flex-direction: column; }
+    .btn { width: 100%; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="quick-nav" aria-label="Navegación principal del taller">
+      <span class="nav-brand">
+        <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+          <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+          <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+          <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+          <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        </svg>
+        AutoService
+      </span>
+      <a class="quick-link" href="./taller.html">Inicio</a>
+      <a class="quick-link" href="./miTaller.html">Mi taller</a>
+      <a class="quick-link" href="./serviciosPublicados.html">Servicios</a>
+      <a class="quick-link" href="./agendaDiaria.html">Agenda</a>
+      <a class="quick-link" href="./notificacionesTaller.html">Notificaciones</a>
+      <a class="quick-link" href="./evaluarUsuarios.html">Evaluaciones</a>
+      <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+    </nav>
+    <div class="topbar">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+          <div style="width:32px;height:32px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+          <h1>Editar perfil</h1>
+        </div>
+        <p class="subtitle">Actualizá los datos visibles del taller para usuarios y reservas.</p>
+      </div>
+    </div>
+
+    <section class="container">
+      <form id="edit-taller-form">
+      <div class="form-grid">
+        <div class="field">
+          <label for="nombre">Nombre del taller:</label>
+          <input id="nombre" name="nombre" type="text" value="Taller El Gaucho">
+        </div>
+
+        <div class="field">
+          <label for="ubicacion">Ubicación:</label>
+          <input id="ubicacion" name="ubicacion" type="text" value="Pocitos, Montevideo">
+        </div>
+
+        <div class="field schedule">
+          <label>Horario:</label>
+          <div class="two-cols">
+            <div>
+              <label for="apertura">Apertura:</label>
+              <input id="apertura" name="apertura" type="time" value="08:00">
+            </div>
+            <div>
+              <label for="cierre">Cierre:</label>
+              <input id="cierre" name="cierre" type="time" value="18:00">
+            </div>
+          </div>
+        </div>
+
+        <div class="field days">
+          <label>Días de atención:</label>
+          <div class="days-grid" id="days-grid">
+            <button type="button" class="chip-btn active">Lun</button>
+            <button type="button" class="chip-btn active">Mar</button>
+            <button type="button" class="chip-btn active">Mie</button>
+            <button type="button" class="chip-btn active">Jue</button>
+            <button type="button" class="chip-btn active">Vie</button>
+            <button type="button" class="chip-btn">Sab</button>
+            <button type="button" class="chip-btn">Dom</button>
+          </div>
+        </div>
+
+        <div class="field full">
+          <div class="switch-row">
+            <label for="service-switch" style="margin-bottom:0;">Service oficial:</label>
+            <label class="switch" aria-label="Service oficial">
+              <input type="checkbox" id="service-switch" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field full" id="brands-group">
+          <label>Marcas con service oficial:</label>
+          <div class="brands-grid" id="brands-grid">
+            <button type="button" class="chip-btn active">Volkswagen</button>
+            <button type="button" class="chip-btn active">Toyota</button>
+            <button type="button" class="chip-btn">Ford</button>
+            <button type="button" class="chip-btn">Chevrolet</button>
+            <button type="button" class="chip-btn">Nissan</button>
+            <button type="button" class="chip-btn">Honda</button>
+            <button type="button" class="chip-btn">Fiat</button>
+            <button type="button" class="chip-btn add-chip-btn" id="add-brand-btn" aria-label="Agregar marca">+</button>
+          </div>
+          <div class="add-brand-inline hidden" id="add-brand-inline">
+            <input type="text" id="new-brand-input" placeholder="Nueva marca">
+            <button type="button" id="confirm-add-brand">Agregar</button>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="descripcion">Descripción:</label>
+          <textarea id="descripcion" name="descripcion">Taller de mecánica general con enfoque en mantenimientos preventivos y reparaciones rápidas.</textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="./taller.html">Cancelar</a>
+        <button class="btn primary" type="submit">Guardar cambios</button>
+      </div>
+      <div id="save-message" class="save-message" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    function cargarPerfil() {
+      try {
+        var raw = localStorage.getItem('autoserviceTallerProfile');
+        if (!raw) return;
+        var perfil = JSON.parse(raw);
+
+        if (perfil.nombre)    document.getElementById('nombre').value    = perfil.nombre;
+        if (perfil.ubicacion) document.getElementById('ubicacion').value = perfil.ubicacion;
+        if (perfil.apertura)  document.getElementById('apertura').value  = perfil.apertura;
+        if (perfil.cierre)    document.getElementById('cierre').value    = perfil.cierre;
+        if (perfil.descripcion) document.getElementById('descripcion').value = perfil.descripcion;
+
+        if (Array.isArray(perfil.dias) && perfil.dias.length > 0) {
+          document.querySelectorAll('#days-grid .chip-btn').forEach(function(btn) {
+            var dia = btn.textContent.trim();
+            btn.classList.toggle('active', perfil.dias.indexOf(dia) !== -1);
+          });
+        }
+
+        if (typeof perfil.serviceOficial === 'boolean') {
+          document.getElementById('service-switch').checked = perfil.serviceOficial;
+          document.getElementById('brands-group').classList.toggle('hidden', !perfil.serviceOficial);
+        }
+
+        if (Array.isArray(perfil.marcas)) {
+          var brandsGridEl = document.getElementById('brands-grid');
+          var addBtn = document.getElementById('add-brand-btn');
+
+          // Desactivar todas las marcas existentes primero
+          brandsGridEl.querySelectorAll('.chip-btn:not(.add-chip-btn)').forEach(function(btn) {
+            btn.classList.remove('active');
+          });
+
+          perfil.marcas.forEach(function(marca) {
+            var existente = Array.from(brandsGridEl.querySelectorAll('.chip-btn:not(.add-chip-btn)')).find(function(btn) {
+              return btn.textContent.trim().toLowerCase() === marca.toLowerCase();
+            });
+
+            if (existente) {
+              existente.classList.add('active');
+            } else {
+              // Crear chip para marca guardada que no estaba en las opciones por defecto
+              var nuevoBtn = document.createElement('button');
+              nuevoBtn.type = 'button';
+              nuevoBtn.className = 'chip-btn active';
+              nuevoBtn.textContent = marca;
+              nuevoBtn.addEventListener('click', function() { nuevoBtn.classList.toggle('active'); });
+              brandsGridEl.insertBefore(nuevoBtn, addBtn);
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function bindChipToggles(containerId) {
+      var container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.querySelectorAll('.chip-btn').forEach(function (btn) {
+        if (btn.classList.contains('add-chip-btn')) return;
+        btn.addEventListener('click', function () {
+          btn.classList.toggle('active');
+        });
+      });
+    }
+
+    bindChipToggles('days-grid');
+    bindChipToggles('brands-grid');
+    cargarPerfil();
+
+    var serviceSwitch = document.getElementById('service-switch');
+    var brandsGroup = document.getElementById('brands-group');
+    var brandsGrid = document.getElementById('brands-grid');
+    var addBrandBtn = document.getElementById('add-brand-btn');
+    var addBrandInline = document.getElementById('add-brand-inline');
+    var newBrandInput = document.getElementById('new-brand-input');
+    var confirmAddBrandBtn = document.getElementById('confirm-add-brand');
+    var form = document.getElementById('edit-taller-form');
+    var saveMessage = document.getElementById('save-message');
+
+    function agregarNuevaMarca() {
+      var marcaNormalizada = (newBrandInput.value || '').trim();
+      if (!marcaNormalizada) return;
+
+      var existe = Array.from(brandsGrid.querySelectorAll('.chip-btn:not(.add-chip-btn)')).some(function (btn) {
+        return btn.textContent.toLowerCase() === marcaNormalizada.toLowerCase();
+      });
+
+      if (existe) {
+        alert('Esa marca ya está en la lista.');
+        return;
+      }
+
+      var newBrandBtn = document.createElement('button');
+      newBrandBtn.type = 'button';
+      newBrandBtn.className = 'chip-btn active';
+      newBrandBtn.textContent = marcaNormalizada;
+      newBrandBtn.addEventListener('click', function () {
+        newBrandBtn.classList.toggle('active');
+      });
+      brandsGrid.insertBefore(newBrandBtn, addBrandBtn);
+
+      newBrandInput.value = '';
+      addBrandInline.classList.add('hidden');
+    }
+
+    addBrandBtn.addEventListener('click', function () {
+      addBrandInline.classList.remove('hidden');
+      newBrandInput.focus();
+    });
+
+    confirmAddBrandBtn.addEventListener('click', agregarNuevaMarca);
+    newBrandInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        agregarNuevaMarca();
+      }
+    });
+
+    serviceSwitch.addEventListener('change', function () {
+      brandsGroup.classList.toggle('hidden', !serviceSwitch.checked);
+    });
+
+    function showSaveMessage(message, isError) {
+      saveMessage.textContent = message;
+      saveMessage.classList.add('show');
+      saveMessage.classList.toggle('error', !!isError);
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      var nombre = (document.getElementById('nombre').value || '').trim();
+      var ubicacion = (document.getElementById('ubicacion').value || '').trim();
+      var apertura = (document.getElementById('apertura').value || '').trim();
+      var cierre = (document.getElementById('cierre').value || '').trim();
+      var descripcion = (document.getElementById('descripcion').value || '').trim();
+
+      if (!nombre || !ubicacion || !apertura || !cierre || !descripcion) {
+        showSaveMessage('Completá los campos obligatorios antes de guardar.', true);
+        return;
+      }
+
+      var diasActivos = Array.from(document.querySelectorAll('#days-grid .chip-btn.active')).map(function (btn) {
+        return btn.textContent.trim();
+      });
+
+      if (diasActivos.length === 0) {
+        showSaveMessage('Seleccioná al menos un día de atención.', true);
+        return;
+      }
+
+      var serviceActivo = serviceSwitch.checked;
+      var marcasActivas = Array.from(document.querySelectorAll('#brands-grid .chip-btn.active:not(.add-chip-btn)')).map(function (btn) {
+        return btn.textContent.trim();
+      });
+
+      if (serviceActivo && marcasActivas.length === 0) {
+        showSaveMessage('Si activás service oficial, seleccioná al menos una marca.', true);
+        return;
+      }
+
+      var perfilGuardado = {
+        nombre: nombre,
+        ubicacion: ubicacion,
+        apertura: apertura,
+        cierre: cierre,
+        dias: diasActivos,
+        serviceOficial: serviceActivo,
+        marcas: marcasActivas,
+        descripcion: descripcion
+      };
+
+      localStorage.setItem('autoserviceTallerProfile', JSON.stringify(perfilGuardado));
+      showSaveMessage('Cambios guardados con éxito. Volviendo al panel...', false);
+      window.setTimeout(function () {
+        window.location.href = './taller.html';
+      }, 600);
+    });
+  </script>
+</body>
+</html>

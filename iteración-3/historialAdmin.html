@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Historial administrativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-soft: #f7f8fa;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1rem 1.5rem 2.5rem;
+  }
+  .page { max-width: 960px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .back-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+    text-decoration: none; font-weight: 700; font-size: 1.1rem;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); margin-top: 0.35rem; font-size: 0.94rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+  :root {
+    --amber: #9a6700; --amber-soft: #fff3d6;
+    --red: #a34747;   --red-soft: #fcecec;
+    --green-dark: #1a5c38;
+  }
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 1.2rem;
+  }
+  .list { display: flex; flex-direction: column; gap: 0.65rem; }
+
+  .history-item {
+    position: relative;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.85rem 0.9rem 0.85rem 1.1rem;
+    overflow: hidden;
+  }
+  .history-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 4px; border-radius: 999px;
+    background: var(--border);
+  }
+  .history-item.type-baja::before        { background: var(--red); }
+  .history-item.type-disputa::before     { background: var(--amber); }
+  .history-item.type-reporte::before     { background: var(--green); }
+  .history-item.type-servicio::before    { background: var(--accent); }
+
+  .item-head {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-bottom: 0.3rem; flex-wrap: wrap;
+  }
+  .type-badge {
+    display: inline-flex; align-items: center;
+    padding: 0.18rem 0.5rem; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 700; white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .type-badge.baja     { background: var(--red-soft);   color: var(--red); }
+  .type-badge.disputa  { background: var(--amber-soft); color: var(--amber); }
+  .type-badge.reporte  { background: var(--green-soft); color: var(--green-dark); }
+  .type-badge.servicio { background: #edf1f7;           color: var(--accent); }
+
+  .item-title { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+  .item-detail {
+    color: var(--text-muted); font-size: 0.84rem;
+    line-height: 1.45; margin-bottom: 0.4rem;
+  }
+  .item-meta {
+    color: var(--text-muted); font-size: 0.76rem;
+    display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+  }
+  .meta-sep { color: var(--border); }
+
+  .empty {
+    color: var(--text-muted); font-size: 0.86rem;
+    text-align: center; padding: 0.9rem;
+    border: 1px dashed var(--border); border-radius: 12px;
+  }
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  @media (max-width: 760px) { body { padding: 1rem 0.75rem 1.3rem; } }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="quick-nav" aria-label="Navegación principal de administración">
+      <span class="nav-brand">
+        <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+          <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+          <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+          <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+          <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        </svg>
+        AutoService
+      </span>
+      <a class="quick-link" href="./admin.html">Inicio</a>
+      <a class="quick-link" href="./usuariosReportadosAdmin.html">Baja de usuarios</a>
+      <a class="quick-link" href="./disputasEvaluacionesAdmin.html">Resolución de disputas</a>
+      <a class="quick-link" href="./gestionReportesAdmin.html">Gestión de reportes</a>
+      <a class="quick-link" href="./eliminarServicio.html">Gestión de servicios</a>
+      <a class="quick-link" href="./historialAdmin.html">Historial</a>
+      <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+    </nav>
+    <div class="topbar">
+      <div>
+        <div class="page-title-row">
+          <div class="title-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <h1>Historial administrativo</h1>
+        </div>
+        <p class="subtitle">Registro de decisiones para trazabilidad y auditoría.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div id="history-list" class="list"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var HISTORY_KEY = 'autoserviceAdminHistory';
+      var listEl = document.getElementById('history-list');
+
+      var fallback = [
+        {
+          type: 'baja_usuario',
+          title: 'Baja aplicada a Mauro P.',
+          detail: 'Causa: Cancelaciones repetidas y conducta inadecuada con el personal del taller.',
+          admin: 'Admin', atLabel: '01/06/2026 09:15'
+        },
+        {
+          type: 'resolucion_disputa',
+          title: 'Disputa resuelta: evaluación modificada',
+          detail: 'Caso AutoFix Cordón vs. Lucia S. · Servicio: Diagnóstico computarizado · Nuevo puntaje: 3/5.',
+          admin: 'Admin', atLabel: '01/06/2026 10:30'
+        },
+        {
+          type: 'resolucion_reporte',
+          title: 'Reporte comunitario resuelto',
+          detail: 'Reporte rpt-03 (Lenguaje ofensivo) de Sofia V. sobre Martin Q. Advertencia formal aplicada.',
+          admin: 'Admin', atLabel: '02/06/2026 11:00'
+        },
+        {
+          type: 'servicio_eliminado',
+          title: 'Servicio eliminado',
+          detail: 'Se eliminó "Cambio de aceite - promo 50% (x2)" de Taller El Gaucho por publicación duplicada.',
+          admin: 'Admin', atLabel: '02/06/2026 14:45'
+        }
+      ];
+
+      function readHistory() {
+        try {
+          var raw = localStorage.getItem(HISTORY_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function render() {
+        var rows = readHistory().slice().reverse();
+        var allRows = rows.concat(fallback);
+
+        if (!allRows.length) {
+          listEl.innerHTML = '<div class="empty">No hay acciones registradas todavía.</div>';
+          return;
+        }
+
+        listEl.innerHTML = allRows.map(function (row) {
+          var type = row.type || '';
+          var itemClass = 'history-item';
+          var badgeClass = 'servicio';
+          var badgeLabel = 'Sistema';
+
+          if (type.indexOf('baja') >= 0) {
+            itemClass += ' type-baja'; badgeClass = 'baja'; badgeLabel = 'Baja de usuario';
+          } else if (type.indexOf('disputa') >= 0) {
+            itemClass += ' type-disputa'; badgeClass = 'disputa'; badgeLabel = 'Disputa';
+          } else if (type.indexOf('reporte') >= 0) {
+            itemClass += ' type-reporte'; badgeClass = 'reporte'; badgeLabel = 'Reporte';
+          } else if (type.indexOf('servicio') >= 0 || type.indexOf('archiv') >= 0) {
+            itemClass += ' type-servicio'; badgeClass = 'servicio'; badgeLabel = 'Servicio';
+          }
+
+          var title   = row.title   || 'Acción administrativa';
+          var detail  = row.detail  || '';
+          var atLabel = row.atLabel || '—';
+          var admin   = row.admin   || '';
+
+          return (
+            '<article class="' + itemClass + '">' +
+              '<div class="item-head">' +
+                '<span class="type-badge ' + badgeClass + '">' + badgeLabel + '</span>' +
+                '<span class="item-title">' + title + '</span>' +
+              '</div>' +
+              (detail ? '<div class="item-detail">' + detail + '</div>' : '') +
+              '<div class="item-meta"><span>' + atLabel + '</span></div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService – Detalle del Taller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2d7a4f;
+    --green-light: #e8f5ee;
+    --green-dark: #1a5c38;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #ffffff;
+    --bg-subtle: #f9fafb;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-subtle);
+    min-height: 100vh;
+    padding: 2.5rem 2rem;
+  }
+
+  .screen { display: none; width: 100%; max-width: 700px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* Back button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0;
+    margin-bottom: 1.5rem;
+    text-decoration: none;
+  }
+  .back-btn:hover { color: var(--green); }
+
+  /* Hero banner */
+  .hero {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, #c8e6d4 0%, #a8d5b8 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero-icon {
+    opacity: 0.4;
+  }
+
+  /* Card principal */
+  .card {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Header del taller */
+  .taller-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .taller-nombre {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .rating-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .star { color: #f59e0b; font-size: 1rem; }
+
+  .taller-ubicacion {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: var(--green);
+    color: #fff;
+  }
+
+  /* Sección título */
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.875rem;
+  }
+
+  /* Info row */
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.875rem;
+    color: var(--text);
+    margin-bottom: 0.625rem;
+  }
+
+  .info-row svg { flex-shrink: 0; margin-top: 2px; }
+  .info-label { color: var(--text-muted); font-weight: 500; min-width: 90px; }
+
+  /* Servicios */
+  .servicios-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .servicio-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.15s;
+  }
+
+  .servicio-item:hover { border-color: var(--green); }
+
+  .servicio-nombre {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .servicio-duracion {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .servicio-precio {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+
+  /* Reviews */
+  .reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .review-item {
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+
+  .review-autor {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .review-estrellas {
+    color: #f59e0b;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+
+  .review-demora {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .review-fecha {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+
+  /* Resumen de rating */
+  .rating-summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .rating-big {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .rating-right { display: flex; flex-direction: column; gap: 2px; }
+
+  .rating-stars { color: #f59e0b; font-size: 1.1rem; letter-spacing: 2px; }
+
+  .rating-count { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* CTA fijo */
+  .cta-bar {
+    position: sticky;
+    bottom: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(45,122,79,0.3);
+    transition: background 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    background: var(--green-dark);
+    box-shadow: 0 6px 20px rgba(45,122,79,0.4);
+  }
+
+  .btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 0.9rem;
+    margin-top: 0.85rem;
+    border: 1.5px solid var(--green);
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    background: var(--green-light);
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .btn-secondary:hover { background: #d8f0e1; }
+
+  /* Horario pills */
+  .horario-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .horario-pill {
+    padding: 4px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .horario-pill.open {
+    border-color: var(--green);
+    color: var(--green-dark);
+    background: var(--green-light);
+    font-weight: 600;
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+  /* ── Responsive ────────────────────────────────────── */
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem; }
+
+    .hero { height: 140px; border-radius: 12px; }
+
+    .card { padding: 1rem; border-radius: 12px; }
+
+    .taller-nombre { font-size: 1.15rem; }
+
+    .rating-badge { font-size: 0.9rem; padding: 5px 10px; }
+
+    .section-title { font-size: 0.9rem; }
+
+    .info-label { min-width: 72px; font-size: 0.82rem; }
+
+    .info-row { font-size: 0.82rem; }
+
+    .horario-pills { gap: 5px; }
+
+    .horario-pill { font-size: 0.73rem; padding: 3px 8px; }
+
+    .servicios-list { gap: 8px; }
+
+    .servicio-item { padding: 10px 12px; flex-wrap: wrap; gap: 6px; }
+
+    .servicio-nombre { font-size: 0.85rem; }
+
+    .servicio-precio { font-size: 0.88rem; }
+
+    .rating-big { font-size: 2rem; }
+
+    .reviews-list { gap: 8px; }
+
+    .review-item { padding: 10px 12px; }
+
+    .review-autor { font-size: 0.82rem; }
+
+    .review-texto { font-size: 0.78rem; }
+
+    .btn-primary { font-size: 0.95rem; padding: 0.875rem; border-radius: 12px; }
+
+    .btn-secondary { font-size: 0.88rem; padding: 0.8rem; }
+
+    .cta-bar { bottom: 1rem; }
+  }
+
+  @media (max-width: 400px) {
+    body { padding: 1rem 0.75rem; }
+
+    .taller-header { flex-direction: column; gap: 0.5rem; }
+
+    .rating-badge { align-self: flex-start; }
+
+    .hero { height: 110px; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="screen-detalle">
+
+  <!-- Volver -->
+  <a class="back-btn" id="volver-btn" href="./buscarServicios.html">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    <span id="volver-texto">Volver a resultados</span>
+  </a>
+
+  <!-- Hero imagen del taller -->
+  <div class="hero">
+    <svg class="hero-icon" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="1.2">
+      <rect x="2" y="7" width="20" height="14" rx="2"/>
+      <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+      <line x1="12" y1="12" x2="12" y2="16"/>
+      <line x1="10" y1="14" x2="14" y2="14"/>
+    </svg>
+  </div>
+
+  <!-- Datos principales -->
+  <div class="card">
+    <div class="taller-header">
+      <h1 class="taller-nombre" id="detalle-nombre">Taller El Gaucho</h1>
+      <div class="rating-badge">
+        <span class="star">★</span> <span id="detalle-rating">4.8</span>
+      </div>
+    </div>
+
+    <div class="taller-ubicacion">
+      <svg width="13" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span id="detalle-ubicacion">Pocitos, Montevideo — 1.2 km de vos</span>
+    </div>
+
+    <div class="tags" id="detalle-tags">
+      <span class="tag">Mecánica</span>
+      <span class="tag">Gomería</span>
+      <span class="tag">Diagnóstico</span>
+    </div>
+  </div>
+
+  <!-- Información general -->
+  <div class="card">
+    <p class="section-title">Información</p>
+
+    <div class="info-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.39 19a19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-2.92-8.43A2 2 0 0 1 4.47 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      <span class="info-label">Teléfono</span>
+      <span id="detalle-telefono">+598 99 123 456</span>
+    </div>
+
+    <div class="info-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2">
+        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span class="info-label">Dirección</span>
+      <span id="detalle-direccion">Av. Brasil 2450, Pocitos</span>
+    </div>
+
+    <div class="info-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <span class="info-label">Horarios</span>
+    </div>
+
+    <div class="horario-pills" style="margin-left: 26px; margin-top: -4px; margin-bottom: 0.25rem;">
+      <span class="horario-pill open">Lun–Vie: 8–18 h</span>
+      <span class="horario-pill open">Sáb: 8–13 h</span>
+      <span class="horario-pill">Dom: Cerrado</span>
+    </div>
+
+    <div class="info-row" style="margin-top: 0.75rem;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2">
+        <path d="M9 12l2 2 4-4"/>
+        <path d="M21 12c0 7-9 10-9 10S3 19 3 12a9 9 0 0 1 18 0z"/>
+      </svg>
+      <span class="info-label">Service oficial</span>
+      <span id="detalle-service" style="font-weight:600; color:var(--green-dark);">Sí</span>
+    </div>
+
+    <div class="info-row" id="detalle-marcas-row" style="margin-bottom: 0.35rem;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2">
+        <path d="M3 7h18M7 3v4m10-4v4M5 21h14a2 2 0 0 0 2-2V9H3v10a2 2 0 0 0 2 2z"/>
+      </svg>
+      <span class="info-label">Marcas</span>
+    </div>
+
+    <div class="horario-pills" id="detalle-marcas" style="margin-left: 26px; margin-top: -2px; margin-bottom: 0.2rem;">
+      <span class="horario-pill open">Volkswagen</span>
+      <span class="horario-pill open">Toyota</span>
+      <span class="horario-pill open">Ford</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="info-row" style="margin-bottom:0;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <span class="info-label">Descripción</span>
+      <span id="detalle-descripcion" style="color:var(--text-muted); font-size:0.85rem;">Taller mecánico con más de 15 años de experiencia. Especialistas en mantenimiento preventivo, gomería y diagnóstico computarizado.</span>
+    </div>
+  </div>
+
+  <!-- Servicios -->
+  <div class="card">
+    <p class="section-title">Servicios disponibles</p>
+    <div class="servicios-list" id="detalle-servicios-list">
+
+      <div class="servicio-item">
+        <div>
+          <div class="servicio-nombre">Cambio de aceite y filtro</div>
+          <div class="servicio-duracion">⏱ 45 min aprox.</div>
+        </div>
+        <div class="servicio-precio">$850</div>
+      </div>
+
+      <div class="servicio-item">
+        <div>
+          <div class="servicio-nombre">Revisión de frenos</div>
+          <div class="servicio-duracion">⏱ 1 h aprox.</div>
+        </div>
+        <div class="servicio-precio">$1.200</div>
+      </div>
+
+      <div class="servicio-item">
+        <div>
+          <div class="servicio-nombre">Cambio de neumático</div>
+          <div class="servicio-duracion">⏱ 30 min aprox.</div>
+        </div>
+        <div class="servicio-precio">$600</div>
+      </div>
+
+      <div class="servicio-item">
+        <div>
+          <div class="servicio-nombre">Diagnóstico computarizado</div>
+          <div class="servicio-duracion">⏱ 1 h 30 min aprox.</div>
+        </div>
+        <div class="servicio-precio">$1.500</div>
+      </div>
+
+      <div class="servicio-item">
+        <div>
+          <div class="servicio-nombre">Alineación y balanceo</div>
+          <div class="servicio-duracion">⏱ 1 h aprox.</div>
+        </div>
+        <div class="servicio-precio">$1.100</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Evaluaciones -->
+  <div class="card">
+    <p class="section-title">Evaluaciones de clientes</p>
+
+    <div class="rating-summary">
+      <div class="rating-big">4.8</div>
+      <div class="rating-right">
+        <div class="rating-stars">★★★★★</div>
+        <div class="rating-count">Basado en 42 evaluaciones</div>
+      </div>
+    </div>
+
+    <div class="reviews-list">
+
+      <div id="user-reviews-list"></div>
+
+      <div class="review-item">
+        <div class="review-top">
+          <span class="review-autor">Laura P.</span>
+          <span class="review-estrellas">★★★★☆</span>
+        </div>
+        <div class="review-demora">Demora del servicio: Moderado</div>
+        <div class="review-fecha">hace 1 semana</div>
+      </div>
+
+      <div class="review-item">
+        <div class="review-top">
+          <span class="review-autor">Rodrigo V.</span>
+          <span class="review-estrellas">★★★☆☆</span>
+        </div>
+        <div class="review-demora">Demora del servicio: Atrasado</div>
+        <div class="review-fecha">hace 2 semanas</div>
+      </div>
+
+    </div>
+
+    <a class="btn-secondary" href="./evaluacionTaller.html">Dejar evaluación</a>
+  </div>
+
+  <!-- CTA reservar -->
+  <div class="cta-bar">
+    <a class="btn-primary" href="./reservarTurno.html">Reservar turno</a>
+  </div>
+
+</div>
+
+<script>
+  (function cargarDetalleDinamico() {
+    const params = new URLSearchParams(window.location.search);
+    const source = params.get('source');
+    const nombre = params.get('nombre');
+    const zona = params.get('zona');
+    const tags = params.get('tags');
+    const service = params.get('service');
+    const marcas = params.get('marcas');
+    const rating = params.get('rating');
+    const distancia = params.get('distancia');
+    const tagsList = (tags || '').split(',').map((tag) => tag.trim()).filter(Boolean);
+
+    const volverBtn = document.getElementById('volver-btn');
+    if (source === 'taller') {
+      volverBtn.href = './taller.html';
+      document.getElementById('volver-texto').textContent = 'Volver al taller';
+    }
+
+    const catalogoPorTaller = {
+      'Taller El Gaucho': {
+        telefono: '+598 99 123 456',
+        direccion: 'Av. Brasil 2450, Pocitos',
+        descripcion: 'Especialistas en mecánica general y gomería. Trabajamos con diagnóstico preventivo y mantenimiento completo.',
+        servicios: [
+          { nombre: 'Cambio de aceite y filtro', duracion: '45 min aprox.', precio: '$850' },
+          { nombre: 'Revisión de frenos', duracion: '1 h aprox.', precio: '$1.200' },
+          { nombre: 'Cambio de neumático', duracion: '30 min aprox.', precio: '$600' },
+          { nombre: 'Alineación y balanceo', duracion: '1 h aprox.', precio: '$1.100' }
+        ]
+      },
+      'AutoFix Cordón': {
+        telefono: '+598 92 341 210',
+        direccion: 'Gaboto 1832, Cordón',
+        descripcion: 'Taller orientado a chapería y pintura rápida. Reparamos golpes leves y medianos con entrega en plazos cortos.',
+        servicios: [
+          { nombre: 'Reparación de paragolpes', duracion: '1 h 30 min aprox.', precio: '$2.200' },
+          { nombre: 'Enderezado de chapa', duracion: '3 h aprox.', precio: '$3.800' },
+          { nombre: 'Pintura de panel', duracion: '2 h aprox.', precio: '$3.100' }
+        ]
+      },
+      'Gomería Palermo': {
+        telefono: '+598 98 765 431',
+        direccion: 'Maldonado 1650, Palermo',
+        descripcion: 'Gomería de barrio enfocada en neumáticos y mantenimiento de ruedas. Atención rápida sin service oficial.',
+        servicios: [
+          { nombre: 'Parche y reparación de pinchadura', duracion: '25 min aprox.', precio: '$450' },
+          { nombre: 'Cambio de neumático', duracion: '30 min aprox.', precio: '$600' },
+          { nombre: 'Alineación y balanceo', duracion: '1 h aprox.', precio: '$1.050' }
+        ]
+      },
+      'Mecánica Integral': {
+        telefono: '+598 91 884 220',
+        direccion: 'Bv. Artigas 3210, Prado',
+        descripcion: 'Servicio integral de mecánica y electricidad automotriz con scanner profesional y revisión completa.',
+        servicios: [
+          { nombre: 'Diagnóstico computarizado', duracion: '1 h 30 min aprox.', precio: '$1.500' },
+          { nombre: 'Reparación de sistema eléctrico', duracion: '2 h aprox.', precio: '$2.700' },
+          { nombre: 'Mantenimiento preventivo', duracion: '1 h 15 min aprox.', precio: '$1.600' }
+        ]
+      },
+      'TallerTech Centro': {
+        telefono: '+598 94 556 778',
+        direccion: 'Soriano 1220, Centro',
+        descripcion: 'Especializado en electricidad y chapería liviana. Resolución de fallas eléctricas y arreglos estéticos.',
+        servicios: [
+          { nombre: 'Chequeo de batería y alternador', duracion: '45 min aprox.', precio: '$900' },
+          { nombre: 'Reparación de luces y cableado', duracion: '1 h 20 min aprox.', precio: '$1.400' },
+          { nombre: 'Pulido y retoque de carrocería', duracion: '1 h 40 min aprox.', precio: '$2.300' }
+        ]
+      }
+    };
+
+    const serviciosPorCategoria = {
+      'Mecánica': [
+        { nombre: 'Cambio de aceite y filtro', duracion: '45 min aprox.', precio: '$850' },
+        { nombre: 'Revisión de frenos', duracion: '1 h aprox.', precio: '$1.200' }
+      ],
+      'Gomería': [
+        { nombre: 'Cambio de neumático', duracion: '30 min aprox.', precio: '$600' },
+        { nombre: 'Alineación y balanceo', duracion: '1 h aprox.', precio: '$1.100' }
+      ],
+      'Chapería': [
+        { nombre: 'Reparación de chapa', duracion: '2 h aprox.', precio: '$2.900' },
+        { nombre: 'Pintura parcial', duracion: '2 h 30 min aprox.', precio: '$3.200' }
+      ],
+      'Electricidad': [
+        { nombre: 'Diagnóstico eléctrico', duracion: '1 h aprox.', precio: '$1.100' },
+        { nombre: 'Reparación de cableado', duracion: '1 h 30 min aprox.', precio: '$1.800' }
+      ]
+    };
+
+    function renderServicios(servicios) {
+      const contenedorServicios = document.getElementById('detalle-servicios-list');
+      if (!servicios || servicios.length === 0) return;
+      contenedorServicios.innerHTML = servicios.map((servicio) => `
+        <div class="servicio-item">
+          <div>
+            <div class="servicio-nombre">${servicio.nombre}</div>
+            <div class="servicio-duracion">⏱ ${servicio.duracion}</div>
+          </div>
+          <div class="servicio-precio">${servicio.precio}</div>
+        </div>
+      `).join('');
+    }
+
+    if (nombre) document.getElementById('detalle-nombre').textContent = nombre;
+    if (rating) document.getElementById('detalle-rating').textContent = rating;
+    if (zona || distancia) {
+      const zonaTxt = zona ? `${zona}, Montevideo` : 'Montevideo';
+      const distanciaTxt = distancia ? ` — ${distancia} de vos` : '';
+      document.getElementById('detalle-ubicacion').textContent = zonaTxt + distanciaTxt;
+    }
+
+    const configTaller = catalogoPorTaller[nombre || ''];
+    if (configTaller) {
+      document.getElementById('detalle-telefono').textContent = configTaller.telefono;
+      document.getElementById('detalle-direccion').textContent = configTaller.direccion;
+      document.getElementById('detalle-descripcion').textContent = configTaller.descripcion;
+      renderServicios(configTaller.servicios);
+    }
+
+    if (tagsList.length > 0) {
+      const tagsContainer = document.getElementById('detalle-tags');
+      tagsContainer.innerHTML = '';
+      tagsList.forEach((tag) => {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = tag;
+        tagsContainer.appendChild(span);
+      });
+
+      if (!configTaller) {
+        const sugeridos = [];
+        tagsList.forEach((tag) => {
+          const lista = serviciosPorCategoria[tag] || [];
+          lista.forEach((serv) => sugeridos.push(serv));
+        });
+        const deduplicados = [];
+        const vistos = new Set();
+        sugeridos.forEach((servicio) => {
+          if (!vistos.has(servicio.nombre)) {
+            vistos.add(servicio.nombre);
+            deduplicados.push(servicio);
+          }
+        });
+        renderServicios(deduplicados.slice(0, 5));
+      }
+    }
+
+    const serviceEl = document.getElementById('detalle-service');
+    const marcasRow = document.getElementById('detalle-marcas-row');
+    const marcasContainer = document.getElementById('detalle-marcas');
+    const tieneService = (service || 'si').toLowerCase() === 'si';
+
+    if (!tieneService) {
+      serviceEl.textContent = 'No';
+      serviceEl.style.color = 'var(--text-muted)';
+      marcasContainer.innerHTML = '<span class="horario-pill">Sin marcas asociadas</span>';
+      return;
+    }
+
+    serviceEl.textContent = 'Sí';
+    serviceEl.style.color = 'var(--green-dark)';
+    const listaMarcas = (marcas || '').split(',').map((m) => m.trim()).filter(Boolean);
+    if (listaMarcas.length === 0) {
+      marcasRow.style.display = 'none';
+      marcasContainer.style.display = 'none';
+      return;
+    }
+
+    marcasRow.style.display = 'flex';
+    marcasContainer.style.display = 'flex';
+    marcasContainer.innerHTML = '';
+    listaMarcas.forEach((marca) => {
+      const span = document.createElement('span');
+      span.className = 'horario-pill open';
+      span.textContent = marca;
+      marcasContainer.appendChild(span);
+    });
+  })();
+
+  (function cargarEvaluacionUsuario() {
+    const STORAGE_KEY = 'autoservice_evaluaciones_taller_el_gaucho';
+    const LEGACY_STORAGE_KEY = 'autoservice_evaluacion_taller_el_gaucho';
+    const userReviewsList = document.getElementById('user-reviews-list');
+
+    function estrellasDesdeCalidad(calidad) {
+      const valor = Math.max(1, Math.min(5, Number(calidad) || 0));
+      return '★'.repeat(valor) + '☆'.repeat(5 - valor);
+    }
+
+    function textoFecha(enviadoEn, fallbackText) {
+      if (fallbackText) return fallbackText;
+      if (!enviadoEn) return 'enviada recientemente';
+      const fecha = new Date(enviadoEn);
+      if (Number.isNaN(fecha.getTime())) return 'enviada recientemente';
+      return 'enviada el ' + fecha.toLocaleDateString('es-UY');
+    }
+
+    function crearReviewItem(evaluacion, indice, fallbackFecha) {
+      const reviewItem = document.createElement('div');
+      reviewItem.className = 'review-item';
+
+      const reviewTop = document.createElement('div');
+      reviewTop.className = 'review-top';
+
+      const autor = document.createElement('span');
+      autor.className = 'review-autor';
+      autor.textContent = indice === 0 ? 'Tu evaluación' : 'Tu evaluación #' + (indice + 1);
+
+      const estrellas = document.createElement('span');
+      estrellas.className = 'review-estrellas';
+      estrellas.textContent = estrellasDesdeCalidad(evaluacion.calidad);
+
+      reviewTop.appendChild(autor);
+      reviewTop.appendChild(estrellas);
+
+      const demora = document.createElement('div');
+      demora.className = 'review-demora';
+      demora.textContent = 'Demora del servicio: ' + (evaluacion.demora || 'En tiempo');
+
+      const fecha = document.createElement('div');
+      fecha.className = 'review-fecha';
+      fecha.textContent = textoFecha(evaluacion.enviadoEn, fallbackFecha);
+
+      reviewItem.appendChild(reviewTop);
+      reviewItem.appendChild(demora);
+      reviewItem.appendChild(fecha);
+      return reviewItem;
+    }
+
+    function renderUserReviews(evaluaciones, fallbackFecha) {
+      userReviewsList.innerHTML = '';
+      if (!evaluaciones || evaluaciones.length === 0) {
+        const vacia = document.createElement('div');
+        vacia.className = 'review-item';
+        vacia.innerHTML = '<div class="review-top"><span class="review-autor">Tu evaluación</span><span class="review-estrellas">☆☆☆☆☆</span></div><div class="review-demora">Aún no dejaste evaluaciones.</div><div class="review-fecha">sin enviar</div>';
+        userReviewsList.appendChild(vacia);
+        return;
+      }
+
+      evaluaciones.forEach((evaluacion, indice) => {
+        userReviewsList.appendChild(crearReviewItem(evaluacion, indice, fallbackFecha));
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const calidadParam = params.get('calidad');
+    const demoraParam = params.get('demora');
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        renderUserReviews(parsed);
+        return;
+      }
+
+      // Compatibilidad con formato anterior (una sola evaluacion)
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        renderUserReviews([legacy]);
+        return;
+      }
+
+      // Fallback por parametros de URL si no hay datos guardados.
+      if (calidadParam || demoraParam) {
+        renderUserReviews([{ calidad: calidadParam, demora: demoraParam }], 'enviada recientemente');
+        return;
+      }
+
+      renderUserReviews([]);
+    } catch (error) {
+      console.error('No se pudo cargar la evaluación del usuario.', error);
+      if (calidadParam || demoraParam) {
+        renderUserReviews([{ calidad: calidadParam, demora: demoraParam }], 'enviada recientemente');
+        return;
+      }
+      renderUserReviews([]);
+    }
+  })();
+</script>
+
+</body>
+</html>
+

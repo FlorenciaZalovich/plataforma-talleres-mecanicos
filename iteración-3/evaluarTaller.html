@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService – Evaluar taller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2d7a4f;
+    --green-light: #e8f5ee;
+    --green-dark: #1a5c38;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #d1d5db;
+    --bg: #ffffff;
+    --bg-subtle: #f9fafb;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-subtle);
+    min-height: 100vh;
+    padding: 2.5rem 2rem;
+    color: var(--text);
+  }
+
+  .page {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+  }
+
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+  }
+
+  .top-header span { text-align: center; }
+
+  .content-header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    color: var(--text);
+    border-radius: 8px;
+  }
+
+  .back-btn:hover { background: var(--bg-subtle); }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .taller-box {
+    max-width: 720px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.95rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .taller-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--green), #21b07a);
+    color: white;
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .taller-name {
+    font-size: 1.72rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+  }
+
+  .taller-detail {
+    font-size: 0.92rem;
+    color: #374151;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  #evaluacion-form {
+    max-width: 720px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+  }
+
+  .rating-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .rating-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid #bcd7cb;
+    background: var(--bg);
+    color: #7d978c;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .rating-btn:hover {
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+
+  .rating-btn.selected {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .delay-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .delay-option {
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    background: #f9fafb;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.78rem 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .delay-option:hover { border-color: #9ca3af; }
+
+  .delay-option input { display: none; }
+
+  .radio-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #a1a1aa;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .radio-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    display: none;
+  }
+
+  .delay-option.selected {
+    border-color: #86efac;
+    background: var(--green-light);
+  }
+
+  .delay-option.selected .radio-circle { border-color: var(--green); }
+
+  .delay-option.selected .radio-dot { display: inline-block; }
+
+  .delay-label {
+    font-size: 1rem;
+    color: #1f2937;
+    font-weight: 500;
+  }
+
+  .submit-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: var(--green);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 0.9rem 0.75rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.08s;
+  }
+
+  .submit-btn:hover { background: var(--green-dark); }
+  .submit-btn:active { transform: scale(0.98); }
+
+  .feedback {
+    font-size: 0.9rem;
+    color: var(--green-dark);
+    margin-top: 0.7rem;
+    text-align: left;
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    body { padding: 1.5rem 1rem; }
+    .page-title { font-size: 1.7rem; }
+    .taller-name { font-size: 1.4rem; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.75rem; }
+    #evaluacion-form { padding: 1rem; border-radius: 12px; }
+    .page-title { font-size: 1.5rem; }
+    .section-title { font-size: 1.1rem; }
+    .taller-name { font-size: 1.2rem; }
+    .submit-btn { font-size: 1rem; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-header">
+      <span>Evaluación acotada del taller</span>
+    </div>
+
+    <div class="content-header">
+      <button class="back-btn" aria-label="Volver" onclick="window.history.back()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+      </button>
+      <h1 class="page-title">Evaluar taller</h1>
+    </div>
+
+    <section class="taller-box" aria-label="Taller a evaluar">
+      <div class="taller-icon">🏠</div>
+      <div>
+        <p class="taller-name">Taller El Gaucho</p>
+        <p class="taller-detail">Cambio de aceite - 15/05/2026</p>
+      </div>
+    </section>
+
+    <form id="evaluacion-form">
+      <p class="section-title">Calidad del servicio</p>
+      <div class="rating-row" role="radiogroup" aria-label="Calidad del servicio">
+        <button class="rating-btn" type="button" data-value="1" aria-label="Calidad 1">1</button>
+        <button class="rating-btn" type="button" data-value="2" aria-label="Calidad 2">2</button>
+        <button class="rating-btn" type="button" data-value="3" aria-label="Calidad 3">3</button>
+        <button class="rating-btn" type="button" data-value="4" aria-label="Calidad 4">4</button>
+        <button class="rating-btn" type="button" data-value="5" aria-label="Calidad 5">5</button>
+      </div>
+
+      <p class="section-title">Tiempo de demora</p>
+      <div class="delay-options" role="radiogroup" aria-label="Tiempo de demora">
+        <label class="delay-option">
+          <input type="radio" name="demora" value="En tiempo">
+          <span class="radio-circle"><span class="radio-dot"></span></span>
+          <span class="delay-label">En tiempo</span>
+        </label>
+
+        <label class="delay-option">
+          <input type="radio" name="demora" value="Moderado">
+          <span class="radio-circle"><span class="radio-dot"></span></span>
+          <span class="delay-label">Moderado</span>
+        </label>
+
+        <label class="delay-option">
+          <input type="radio" name="demora" value="Atrasado">
+          <span class="radio-circle"><span class="radio-dot"></span></span>
+          <span class="delay-label">Atrasado</span>
+        </label>
+      </div>
+
+      <button class="submit-btn" type="submit">Enviar evaluación</button>
+      <p class="feedback" id="feedback-msg">Tu evaluación fue enviada con éxito.</p>
+    </form>
+  </main>
+
+<script>
+  let calidadSeleccionada = null;
+  const STORAGE_KEY = 'autoservice_evaluaciones_taller_el_gaucho';
+  const LEGACY_STORAGE_KEY = 'autoservice_evaluacion_taller_el_gaucho';
+
+  const ratingButtons = document.querySelectorAll('.rating-btn');
+  const delayOptions = document.querySelectorAll('.delay-option');
+  const form = document.getElementById('evaluacion-form');
+  const feedbackMsg = document.getElementById('feedback-msg');
+
+  function seleccionarCalidad(value) {
+    ratingButtons.forEach((item) => {
+      item.classList.toggle('selected', item.dataset.value === String(value));
+    });
+    calidadSeleccionada = String(value);
+  }
+
+  function seleccionarDemora(value) {
+    delayOptions.forEach((item) => {
+      const input = item.querySelector('input');
+      const isSelected = input.value === value;
+      item.classList.toggle('selected', isSelected);
+      input.checked = isSelected;
+    });
+  }
+
+  function cargarEvaluacionGuardada() {
+    try {
+      const savedRaw = localStorage.getItem(STORAGE_KEY);
+      const savedList = savedRaw ? JSON.parse(savedRaw) : [];
+
+      if (Array.isArray(savedList) && savedList.length > 0) {
+        const ultima = savedList[0];
+        if (ultima.calidad) seleccionarCalidad(ultima.calidad);
+        if (ultima.demora) seleccionarDemora(ultima.demora);
+        return;
+      }
+
+      // Compatibilidad con el formato anterior (una sola evaluacion)
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (!legacyRaw) return;
+      const legacy = JSON.parse(legacyRaw);
+      if (legacy.calidad) seleccionarCalidad(legacy.calidad);
+      if (legacy.demora) seleccionarDemora(legacy.demora);
+    } catch (error) {
+      console.error('No se pudo recuperar la evaluación guardada.', error);
+    }
+  }
+
+  ratingButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      seleccionarCalidad(btn.dataset.value);
+    });
+  });
+
+  delayOptions.forEach((option) => {
+    option.addEventListener('click', () => {
+      const demoraValue = option.querySelector('input').value;
+      seleccionarDemora(demoraValue);
+    });
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const demoraElegida = document.querySelector('input[name="demora"]:checked');
+
+    if (!calidadSeleccionada || !demoraElegida) {
+      alert('Completá calidad del servicio y tiempo de demora para enviar la evaluación.');
+      return;
+    }
+
+    const evaluacion = {
+      taller: 'Taller El Gaucho',
+      servicio: 'Cambio de aceite',
+      fechaServicio: '15/05/2026',
+      calidad: Number(calidadSeleccionada),
+      demora: demoraElegida.value,
+      enviadoEn: new Date().toISOString()
+    };
+
+    try {
+      const rawActual = localStorage.getItem(STORAGE_KEY);
+      const listaActual = rawActual ? JSON.parse(rawActual) : [];
+      const listaNormalizada = Array.isArray(listaActual) ? listaActual : [];
+      listaNormalizada.unshift(evaluacion);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(listaNormalizada));
+    } catch (error) {
+      console.error('No se pudo guardar la evaluación.', error);
+    }
+
+    feedbackMsg.textContent = 'Tu evaluación fue enviada con éxito y quedó guardada en este navegador. Podés volver manualmente a detalle del taller.';
+    feedbackMsg.style.display = 'block';
+  });
+
+  cargarEvaluacionGuardada();
+</script>
+</body>
+</html>

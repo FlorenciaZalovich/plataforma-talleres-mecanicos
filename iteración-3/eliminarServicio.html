@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService – Eliminar servicio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --accent-soft: #edf1f7;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --danger: #a34747;
+    --danger-soft: #fcecec;
+    --danger-border: #d7a5a5;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .title-wrap {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+
+  .title-wrap p {
+    margin-top: 0.35rem;
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    max-width: 75ch;
+  }
+
+  .panel {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(218, 215, 207, 0.95);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(4px);
+    padding: 1.2rem;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 0.82rem 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .search-box svg {
+    flex-shrink: 0;
+    color: #7a7f87;
+  }
+
+  .search-box input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.98rem;
+    color: var(--text);
+  }
+
+  .search-box input::placeholder { color: #8b9098; }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.95rem;
+  }
+
+  .count {
+    font-size: 0.9rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .service-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.9rem;
+    align-items: start;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 0.92rem 0.95rem;
+    box-shadow: 0 6px 18px rgba(23, 23, 23, 0.05);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .service-card > div:first-child {
+    min-width: 0;
+  }
+
+  .service-card:hover {
+    transform: translateY(-1px);
+    border-color: #c7c2b7;
+    box-shadow: 0 10px 22px rgba(23, 23, 23, 0.08);
+  }
+
+  .service-name {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.18;
+    margin-bottom: 0.2rem;
+  }
+
+  .service-meta {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .service-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--green);
+  }
+
+  .service-policy {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.58rem;
+    border-radius: 10px;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-soft);
+    color: #7f3434;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .service-policy strong {
+    font-weight: 800;
+  }
+
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.55rem;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.24rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .tag.warn {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .confirm-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--danger-border);
+    flex-wrap: wrap;
+  }
+  .btn-confirm-yes {
+    border: none;
+    background: var(--danger);
+    color: #fff;
+    border-radius: 8px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-confirm-yes:hover { background: #8e3333; }
+  .btn-confirm-no {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-confirm-no:hover { border-color: var(--accent); color: var(--accent); }
+
+  .delete-btn {
+    border: 1.5px solid var(--danger-border);
+    background: #fff;
+    color: var(--danger);
+    border-radius: 10px;
+    padding: 0.48rem 0.72rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .delete-btn:hover {
+    background: var(--danger-soft);
+    border-color: #c57f7f;
+  }
+
+  .delete-btn:active { transform: scale(0.98); }
+
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 1.8rem 1rem 1.2rem;
+    color: var(--text-muted);
+  }
+
+  .empty-state strong {
+    display: block;
+    color: var(--text);
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.15rem;
+    transform: translateX(-50%) translateY(16px);
+    background: #1f2937;
+    color: #fff;
+    padding: 0.8rem 0.95rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    max-width: min(92vw, 420px);
+    text-align: center;
+  }
+
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .back-link:hover {
+    border-color: var(--accent);
+    background: #f7f9fc;
+  }
+
+  @media (min-width: 900px) {
+    .page { padding-top: 0.25rem; }
+
+    .topbar {
+      align-items: center;
+      margin-bottom: 1.15rem;
+    }
+
+    .panel {
+      padding: 1.35rem;
+      border-radius: 24px;
+    }
+
+    .services {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .service-card {
+      padding: 1rem 1.05rem;
+      min-height: 100%;
+    }
+  }
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  @media (max-width: 480px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .page { max-width: 100%; }
+    .topbar { align-items: flex-start; }
+    .panel { padding: 0.86rem; border-radius: 20px; }
+    h1 { font-size: 1.4rem; }
+    .title-wrap p { font-size: 0.85rem; }
+    .count { font-size: 0.84rem; }
+    .hint { font-size: 0.72rem; }
+    .service-card { padding: 0.86rem 0.85rem; gap: 0.75rem; }
+    .service-name { font-size: 0.98rem; }
+    .delete-btn { padding: 0.45rem 0.66rem; font-size: 0.8rem; }
+  }
+
+  @media (min-width: 1200px) {
+    .services {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="quick-nav" aria-label="Navegación principal de administración">
+      <span class="nav-brand">
+        <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+          <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+          <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+          <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+          <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        </svg>
+        AutoService
+      </span>
+      <a class="quick-link" href="./admin.html">Inicio</a>
+      <a class="quick-link" href="./usuariosReportadosAdmin.html">Baja de usuarios</a>
+      <a class="quick-link" href="./disputasEvaluacionesAdmin.html">Resolución de disputas</a>
+      <a class="quick-link" href="./gestionReportesAdmin.html">Gestión de reportes</a>
+      <a class="quick-link" href="./eliminarServicio.html">Gestión de servicios</a>
+      <a class="quick-link" href="./historialAdmin.html">Historial</a>
+      <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+    </nav>
+    <div class="topbar">
+      <div>
+        <div class="page-title-row">
+          <div class="title-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </div>
+          <h1>Gestión de servicios</h1>
+        </div>
+        <p class="title-wrap" style="color:var(--text-muted);font-size:0.9rem;margin-top:0.35rem;">Eliminá servicios publicados que incumplan las políticas o lineamientos definidos por la aplicación.</p>
+      </div>
+    </div>
+
+    <section class="panel" aria-label="Administración de servicios">
+      <label class="search-box" for="search-service">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="search-service" type="search" placeholder="Buscar servicio..." autocomplete="off">
+      </label>
+
+      <div class="meta-row">
+        <div class="count" id="count-label">4 servicios publicados</div>
+        <div class="hint">Tocá Eliminar para removerlo del listado.</div>
+      </div>
+
+      <div class="services" id="services-list" aria-live="polite"></div>
+
+      <div class="empty-state" id="empty-state">
+        <strong>No hay resultados</strong>
+        <span>Probá con otro término o restaurá los servicios de ejemplo.</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const STORAGE_KEY = 'autoservice_admin_services_v1';
+  var pendingDeleteId = null;
+
+  const defaultServices = [
+    {
+      id: 'svc-1',
+      name: 'Cambio de aceite - promo 50% (x2)',
+      workshop: 'Taller El Gaucho',
+      category: 'Mecánica',
+      price: '$850',
+      tags: ['Duplicado', 'Pendiente de revisión'],
+      policyReason: 'Publicación duplicada del mismo servicio para ganar visibilidad en resultados.'
+    },
+    {
+      id: 'svc-2',
+      name: 'Reparación de chapa con repuestos originales garantizados',
+      workshop: 'AutoFix Cordón',
+      category: 'Chapería',
+      price: '$4.500',
+      tags: ['Fuera de política', 'Información engañosa'],
+      policyReason: 'Asegura garantías y origen de repuestos sin respaldo verificable dentro de la publicación.'
+    },
+    {
+      id: 'svc-3',
+      name: 'Cambio de neumático',
+      workshop: 'Gomería Palermo',
+      category: 'Gomería',
+      price: '$600',
+      tags: ['Contacto externo', 'Fuera de política'],
+      policyReason: 'Incluye contacto por fuera de la plataforma para cerrar el servicio por canal externo.'
+    },
+    {
+      id: 'svc-4',
+      name: 'Diagnóstico computarizado express',
+      workshop: 'Mecánica Integral',
+      category: 'Mecánica',
+      price: '$1.500',
+      tags: ['Revisar publicación', 'Promesa no permitida'],
+      policyReason: 'Promete resultados inmediatos y sin costo adicional, condición no permitida por lineamientos.'
+    }
+  ];
+
+  const searchInput = document.getElementById('search-service');
+  const servicesList = document.getElementById('services-list');
+  const countLabel = document.getElementById('count-label');
+  const emptyState = document.getElementById('empty-state');
+  const toast = document.getElementById('toast');
+
+  let activeQuery = '';
+  let toastTimer = null;
+
+  function inferPolicyReason(service) {
+    const tags = (service.tags || []).join(' ').toLowerCase();
+    if (tags.includes('duplicado')) {
+      return 'Posible duplicación del mismo servicio para manipular exposición en el listado.';
+    }
+    if (tags.includes('contacto externo')) {
+      return 'Derivación a contacto externo para evitar la gestión y trazabilidad de la plataforma.';
+    }
+    if (tags.includes('engañosa') || tags.includes('fuera de política')) {
+      return 'Posible incumplimiento de lineamientos por información no verificable o condiciones indebidas.';
+    }
+    return 'Servicio marcado para revisión por posible incumplimiento de políticas de la aplicación.';
+  }
+
+  function normalizeService(service) {
+    const normalized = { ...service };
+    normalized.tags = Array.isArray(normalized.tags) ? normalized.tags : [];
+    normalized.policyReason = (normalized.policyReason || '').trim() || inferPolicyReason(normalized);
+    return normalized;
+  }
+
+  function loadServices() {
+    try {
+      var stored = localStorage.getItem(STORAGE_KEY);
+      if (!stored) {
+        // Primera vez: guarda los servicios por defecto en localStorage
+        var defaults = defaultServices.map(normalizeService);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
+        return defaults;
+      }
+      var parsed = JSON.parse(stored);
+      if (!Array.isArray(parsed)) {
+        var defaults2 = defaultServices.map(normalizeService);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults2));
+        return defaults2;
+      }
+      return parsed.map(normalizeService);
+    } catch (e) {
+      return defaultServices.map(normalizeService);
+    }
+  }
+
+  function saveServices() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(services));
+    } catch (e) {}
+  }
+
+  function formatCount(total) {
+    return total === 1 ? '1 servicio publicado' : `${total} servicios publicados`;
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('visible');
+    }, 2200);
+  }
+
+  function matchesQuery(service, query) {
+    const terms = [service.name, service.workshop, service.category, service.price, service.policyReason, ...(service.tags || [])];
+    const normalizedQuery = query.trim().toLowerCase();
+    if (!normalizedQuery) return true;
+    return terms.some((term) => term.toLowerCase().includes(normalizedQuery));
+  }
+
+  function renderServices() {
+    const filtered = services.filter((service) => matchesQuery(service, activeQuery));
+    servicesList.innerHTML = '';
+
+    countLabel.textContent = formatCount(services.length);
+    emptyState.style.display = filtered.length === 0 ? 'block' : 'none';
+
+    filtered.forEach((service) => {
+      const card = document.createElement('article');
+      card.className = 'service-card';
+      card.innerHTML = `
+        <div>
+          <div class="service-name">${service.name}</div>
+          <div class="service-meta">${service.workshop} · ${service.category}</div>
+          <div class="service-price">${service.price}</div>
+          <div class="service-policy"><strong>Posible incumplimiento:</strong> ${service.policyReason}</div>
+          <div class="service-tags">
+            ${(service.tags || []).map((tag) => `<span class="tag ${tag === 'Fuera de política' ? 'warn' : ''}">${tag}</span>`).join('')}
+          </div>
+        </div>
+        <button class="delete-btn" type="button" data-id="${service.id}">Eliminar</button>
+      `;
+      servicesList.appendChild(card);
+    });
+  }
+
+  function deleteService(id) {
+    services = services.filter(function(item) { return item.id !== id; });
+    saveServices();
+    renderServices();
+    showToast('Servicio eliminado correctamente.');
+  }
+
+  searchInput.addEventListener('input', function(event) {
+    activeQuery = event.target.value;
+    renderServices();
+  });
+
+  servicesList.addEventListener('click', function(event) {
+    // Botón Eliminar → mostrar fila de confirmación inline
+    var deleteBtn = event.target.closest('.delete-btn');
+    if (deleteBtn) {
+      var card = deleteBtn.closest('.service-card');
+      var existing = card ? card.querySelector('.confirm-row') : null;
+      if (existing) { existing.remove(); return; }
+
+      var row = document.createElement('div');
+      row.className = 'confirm-row';
+      row.innerHTML =
+        '<span style="font-size:0.8rem;color:var(--text-muted);">¿Confirmar eliminación?</span>'
+        + '<button class="btn-confirm-yes" data-id="' + deleteBtn.dataset.id + '">Sí, eliminar</button>'
+        + '<button class="btn-confirm-no">Cancelar</button>';
+      card.appendChild(row);
+      return;
+    }
+
+    // Confirmar eliminación
+    var confirmYes = event.target.closest('.btn-confirm-yes');
+    if (confirmYes) {
+      deleteService(confirmYes.dataset.id);
+      return;
+    }
+
+    // Cancelar
+    var confirmNo = event.target.closest('.btn-confirm-no');
+    if (confirmNo) {
+      var row2 = confirmNo.closest('.confirm-row');
+      if (row2) row2.remove();
+    }
+  });
+
+  // Inicializar después de definir todas las funciones
+  var services = loadServices();
+  renderServices();
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService – Panel administrador</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --amber: #9a6700;
+    --amber-soft: #fff3d6;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 960px; margin: 0 auto; }
+
+  /* NAV */
+  .quick-nav {
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    margin-bottom: 1rem; padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px; background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.48rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 800; color: var(--green);
+    padding-right: 0.8rem; border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem; letter-spacing: -0.01em; flex-shrink: 0;
+  }
+
+  /* TOPBAR */
+  .topbar { margin-bottom: 1rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.35rem; }
+
+  /* DASHBOARD */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .dash-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* CARD HEADER */
+  .card-header { display: flex; align-items: center; gap: 0.6rem; }
+  .card-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+  .card-icon.amber { background: var(--amber-soft); color: var(--amber); }
+  .card-icon.red   { background: var(--red-soft);   color: var(--red);   }
+  .card-title { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+  .card-badge {
+    margin-left: auto;
+    background: var(--green); color: #fff;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 0.18rem 0.55rem; border-radius: 999px; white-space: nowrap;
+  }
+  .card-badge.neutral {
+    background: var(--surface-soft); color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .card-badge.amber { background: var(--amber-soft); color: var(--amber); }
+  .card-badge.red   { background: var(--red-soft);   color: var(--red);   }
+
+  /* CARD BODY */
+  .card-body { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .preview-item {
+    background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 0.7rem 0.8rem;
+  }
+  .preview-label {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.2rem;
+  }
+  .preview-value { font-size: 0.85rem; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .preview-sub   { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem; }
+  .empty-msg     { font-size: 0.83rem; color: var(--text-muted); text-align: center; padding: 0.5rem 0; }
+
+  .card-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.42rem 0.85rem; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+    align-self: flex-start;
+  }
+  .card-link:hover { border-color: var(--green); background: var(--green-soft); }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .dashboard { grid-template-columns: 1fr; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal de administración">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./admin.html">Inicio</a>
+    <a class="quick-link" href="./usuariosReportadosAdmin.html">Baja de usuarios</a>
+    <a class="quick-link" href="./disputasEvaluacionesAdmin.html">Resolución de disputas</a>
+    <a class="quick-link" href="./gestionReportesAdmin.html">Gestión de reportes</a>
+    <a class="quick-link" href="./eliminarServicio.html">Gestión de servicios</a>
+    <a class="quick-link" href="./historialAdmin.html">Historial</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div class="page-title-row">
+      <div class="title-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h1>Panel del administrador</h1>
+    </div>
+    <p class="subtitle">Gestioná usuarios, disputas, reportes, servicios e historial de decisiones.</p>
+  </div>
+
+  <div class="dashboard">
+
+    <!-- BAJA DE USUARIOS -->
+    <div class="dash-card">
+      <div class="card-header">
+        <div class="card-icon red">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+            <line x1="18" y1="8" x2="23" y2="13"/>
+            <line x1="23" y1="8" x2="18" y2="13"/>
+          </svg>
+        </div>
+        <span class="card-title">Baja de usuarios</span>
+        <span class="card-badge red" id="usuarios-badge">—</span>
+      </div>
+      <div class="card-body" id="usuarios-preview">
+        <p class="empty-msg">Cargando…</p>
+      </div>
+    </div>
+
+    <!-- RESOLUCIÓN DE DISPUTAS -->
+    <div class="dash-card">
+      <div class="card-header">
+        <div class="card-icon amber">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/>
+            <line x1="4" y1="20" x2="21" y2="3"/>
+            <polyline points="21 16 21 21 16 21"/>
+            <line x1="15" y1="15" x2="21" y2="21"/>
+          </svg>
+        </div>
+        <span class="card-title">Resolución de disputas</span>
+        <span class="card-badge amber" id="disputas-badge">—</span>
+      </div>
+      <div class="card-body" id="disputas-preview">
+        <p class="empty-msg">Cargando…</p>
+      </div>
+    </div>
+
+    <!-- GESTIÓN DE REPORTES -->
+    <div class="dash-card">
+      <div class="card-header">
+        <div class="card-icon amber">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+            <line x1="4" y1="22" x2="4" y2="15"/>
+          </svg>
+        </div>
+        <span class="card-title">Gestión de reportes</span>
+        <span class="card-badge neutral" id="reportes-badge">—</span>
+      </div>
+      <div class="card-body" id="reportes-preview">
+        <p class="empty-msg">Cargando…</p>
+      </div>
+    </div>
+
+    <!-- GESTIÓN DE SERVICIOS -->
+    <div class="dash-card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <span class="card-title">Gestión de servicios</span>
+        <span class="card-badge neutral" id="servicios-badge">—</span>
+      </div>
+      <div class="card-body" id="servicios-preview">
+        <p class="empty-msg">Cargando…</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  var DISPUTES_KEY  = 'autoserviceAdminDisputes';
+  var HISTORY_KEY   = 'autoserviceAdminHistory';
+  var REPORTS_KEY   = 'autoserviceAdminReports';
+  var REPORTED_USERS_KEY = 'autoserviceReportedUsers';
+
+  function readJson(key, fb) {
+    try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch(e) { return fb; }
+  }
+
+  // ---- Baja de usuarios ----
+  (function() {
+    var BAJAS_KEY = 'autoserviceDisabledUsers';
+    var seedUsers = [
+      { name: 'Martin R.',        type: 'Cliente', alerts: 0 },
+      { name: 'Valentina F.',     type: 'Cliente', alerts: 1 },
+      { name: 'Mauro P.',         type: 'Cliente', alerts: 3 },
+      { name: 'Taller El Gaucho', type: 'Taller',  alerts: 0 },
+      { name: 'AutoFix Cordón',   type: 'Taller',  alerts: 1 }
+    ];
+
+    var bajas = readJson(BAJAS_KEY, []);
+    var bajasMap = {};
+    bajas.forEach(function(b) { if (b && b.username) bajasMap[b.username.toLowerCase()] = true; });
+
+    var conReportes = seedUsers.filter(function(u) { return u.alerts > 0; });
+    var pendientes  = conReportes.filter(function(u) { return !bajasMap[u.name.toLowerCase()]; });
+    pendientes.sort(function(a, b) { return b.alerts - a.alerts; });
+
+    var badge   = document.getElementById('usuarios-badge');
+    var preview = document.getElementById('usuarios-preview');
+
+    badge.textContent = pendientes.length + (pendientes.length === 1 ? ' pendiente' : ' pendientes');
+
+    if (pendientes.length > 0) {
+      var u = pendientes[0];
+      preview.innerHTML =
+        '<div class="preview-item">'
+        + '<div class="preview-label">Próximo a revisar</div>'
+        + '<div class="preview-value">' + u.name + '</div>'
+        + '<div class="preview-sub">' + u.type + ' · ' + u.alerts + ' reporte' + (u.alerts !== 1 ? 's' : '') + '</div>'
+        + '</div>';
+    } else {
+      preview.innerHTML = '<p class="empty-msg">No hay usuarios pendientes de revisión.</p>';
+    }
+  })();
+
+  // ---- Resolución de disputas ----
+  (function() {
+    var fallback = [
+      { id: 'dsp-01', workshop: 'Taller El Gaucho', user: 'Mauro P.',   service: 'Cambio de embrague',        userScore: 1, resolved: false },
+      { id: 'dsp-02', workshop: 'AutoFix Cordón',   user: 'Lucia S.',   service: 'Diagnóstico computarizado', userScore: 2, resolved: true  },
+      { id: 'dsp-03', workshop: 'Mecánica Norte',   user: 'Camila G.',  service: 'Cambio de batería',         userScore: 2, resolved: false }
+    ];
+
+    var base  = fallback.map(function(d) { return Object.assign({}, d); });
+    var saved = readJson(DISPUTES_KEY, []);
+    if (Array.isArray(saved)) {
+      saved.forEach(function(s) {
+        if (!s || !s.id) return;
+        for (var i = 0; i < base.length; i++) {
+          if (base[i].id === s.id && s.resolved) { base[i] = Object.assign({}, s); break; }
+        }
+      });
+    }
+
+    var pendientes = base.filter(function(d) { return !d.resolved; });
+    var badge   = document.getElementById('disputas-badge');
+    var preview = document.getElementById('disputas-preview');
+
+    if (pendientes.length > 0) {
+      badge.textContent = pendientes.length + (pendientes.length === 1 ? ' pendiente' : ' pendientes');
+      var d = pendientes[0];
+      preview.innerHTML =
+        '<div class="preview-item">'
+        + '<div class="preview-label">Próxima disputa pendiente</div>'
+        + '<div class="preview-value">' + d.workshop + ' vs ' + d.user + '</div>'
+        + '<div class="preview-sub">' + d.service + ' · ' + d.userScore + '★</div>'
+        + '</div>';
+    } else {
+      badge.textContent = '0 pendientes';
+      badge.className = 'card-badge neutral';
+      preview.innerHTML = '<p class="empty-msg">No hay disputas pendientes.</p>';
+    }
+  })();
+
+  // ---- Gestión de reportes ----
+  (function() {
+    var COMMUNITY_REPORTS_KEY = 'autoserviceAdminCommunityReports';
+    var fallback = [
+      { id: 'rpt-01', reporter: 'Camila R.',    reportedUser: 'Nicolas T.', category: 'Comportamiento inadecuado',       status: 'Pendiente',    resolution: null },
+      { id: 'rpt-02', reporter: 'Taller Centro', reportedUser: 'Rocio M.',   category: 'Incumplimiento de reserva',       status: 'Pendiente',    resolution: null },
+      { id: 'rpt-03', reporter: 'Sofia V.',      reportedUser: 'Martin Q.',  category: 'Lenguaje ofensivo',               status: 'Resuelto',     resolution: { decision: 'Resuelto' } },
+      { id: 'rpt-04', reporter: 'Taller Sur',    reportedUser: 'Carla D.',   category: 'Reporte sin evidencia suficiente', status: 'Desestimado', resolution: { decision: 'Desestimado' } }
+    ];
+
+    var base  = fallback.map(function(r) { return Object.assign({}, r); });
+    var saved = readJson(COMMUNITY_REPORTS_KEY, []);
+    if (Array.isArray(saved)) {
+      saved.forEach(function(s) {
+        if (!s || !s.id) return;
+        var found = false;
+        for (var i = 0; i < base.length; i++) {
+          if (base[i].id === s.id) { if (s.resolution) base[i] = Object.assign({}, s); found = true; break; }
+        }
+        if (!found) base.push(s);
+      });
+    }
+
+    var pendientes = base.filter(function(r) { return !r.resolution; });
+    var badge   = document.getElementById('reportes-badge');
+    var preview = document.getElementById('reportes-preview');
+
+    badge.textContent = pendientes.length + (pendientes.length === 1 ? ' pendiente' : ' pendientes');
+
+    if (pendientes.length > 0) {
+      var r = pendientes[0];
+      preview.innerHTML =
+        '<div class="preview-item">'
+        + '<div class="preview-label">Próximo reporte pendiente</div>'
+        + '<div class="preview-value">' + r.category + '</div>'
+        + '<div class="preview-sub">' + r.reporter + ' reporta a ' + r.reportedUser + '</div>'
+        + '</div>';
+    } else {
+      preview.innerHTML = '<p class="empty-msg">No hay reportes pendientes.</p>';
+    }
+  })();
+
+  // ---- Gestión de servicios ----
+  (function() {
+    var ADMIN_SVCS_KEY = 'autoservice_admin_services_v1';
+    var fallback = [
+      { id: 'svc-1', name: 'Cambio de aceite - promo 50% (x2)',                         workshop: 'Taller El Gaucho',  tags: ['Duplicado'] },
+      { id: 'svc-2', name: 'Reparación de chapa con repuestos originales garantizados',  workshop: 'AutoFix Cordón',    tags: ['Fuera de política'] },
+      { id: 'svc-3', name: 'Cambio de neumático',                                        workshop: 'Gomería Palermo',   tags: ['Contacto externo'] },
+      { id: 'svc-4', name: 'Diagnóstico computarizado express',                          workshop: 'Mecánica Integral', tags: ['Promesa no permitida'] }
+    ];
+
+    var stored = readJson(ADMIN_SVCS_KEY, null);
+    var svcs;
+    if (Array.isArray(stored)) {
+      svcs = stored;
+    } else {
+      svcs = fallback;
+      try { localStorage.setItem(ADMIN_SVCS_KEY, JSON.stringify(fallback)); } catch(e) {}
+    }
+
+    var badge   = document.getElementById('servicios-badge');
+    var preview = document.getElementById('servicios-preview');
+
+    badge.textContent = svcs.length + (svcs.length === 1 ? ' pendiente' : ' pendientes');
+
+    if (svcs.length > 0) {
+      var s = svcs[0];
+      preview.innerHTML =
+        '<div class="preview-item">'
+        + '<div class="preview-label">Próximo a revisar</div>'
+        + '<div class="preview-value">' + s.name + '</div>'
+        + '<div class="preview-sub">' + s.workshop + ' · ' + (s.tags || []).join(', ') + '</div>'
+        + '</div>';
+    } else {
+      preview.innerHTML = '<p class="empty-msg">No hay servicios pendientes de revisión.</p>';
+    }
+  })();
+
+</script>
+</body>
+</html>

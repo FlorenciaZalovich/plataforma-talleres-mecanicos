@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService – Baja de usuarios</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --amber: #9a6700;
+    --amber-soft: #fff3d6;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 960px; margin: 0 auto; }
+
+  /* NAV */
+  .quick-nav {
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    margin-bottom: 1rem; padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px; background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.48rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 800; color: var(--green);
+    padding-right: 0.8rem; border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem; letter-spacing: -0.01em; flex-shrink: 0;
+  }
+
+  /* TOPBAR */
+  .topbar { margin-bottom: 1rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--red-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--red); flex-shrink: 0;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.35rem; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 1.2rem;
+  }
+
+  /* SEARCH */
+  .search-wrap { margin-bottom: 1rem; }
+  .search {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--text);
+    font-size: 0.88rem; padding: 0.6rem 0.75rem;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s;
+  }
+  .search:focus { outline: none; border-color: var(--accent); }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  /* USER LIST */
+  .list { display: flex; flex-direction: column; gap: 0.65rem; }
+
+  .user-item {
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .user-item:hover { border-color: #b0bac8; }
+  .user-item.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    background: #f5f7fa;
+  }
+  .user-item.deactivated {
+    opacity: 0.7;
+    cursor: default;
+  }
+
+  .item-top {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .avatar.red { background: var(--red); }
+
+  .item-info { flex: 1; min-width: 0; }
+  .item-name { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+
+  .pill {
+    display: inline-flex; align-items: center;
+    padding: 0.22rem 0.55rem; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; white-space: nowrap;
+  }
+  .pill.red     { background: var(--red-soft);   color: var(--red); }
+  .pill.neutral { background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
+  .pill.cliente { background: #edf1f7; color: var(--accent); }
+  .pill.taller  { background: var(--green-soft); color: var(--green-dark); }
+
+  .item-reports { margin-top: 0.55rem; }
+  .report-list {
+    list-style: none; display: flex; flex-direction: column; gap: 0.25rem;
+  }
+  .report-list li {
+    font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;
+    padding-left: 0.85rem; position: relative;
+  }
+  .report-list li::before {
+    content: '•'; position: absolute; left: 0;
+    color: var(--red); font-size: 0.75rem;
+  }
+  .no-reports {
+    font-size: 0.8rem; color: var(--text-muted); font-style: italic;
+  }
+
+  /* EMPTY STATE */
+  .empty-list {
+    border: 1px dashed var(--border); border-radius: 12px;
+    padding: 1.2rem; text-align: center;
+    color: var(--text-muted); font-size: 0.84rem;
+  }
+
+  /* ACTION PANEL */
+  .panel {
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem;
+    position: sticky;
+    top: 1rem;
+  }
+
+  .panel-header {
+    display: flex; align-items: center; gap: 0.55rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.85rem;
+  }
+  .panel-avatar {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--border); color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 800; flex-shrink: 0;
+  }
+  .panel-avatar.red   { background: var(--red);   color: #fff; }
+  .panel-avatar.amber { background: var(--amber); color: #fff; }
+
+  .panel-user-name {
+    font-size: 0.95rem; font-weight: 700; color: var(--text);
+  }
+  .panel-user-sub {
+    font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem;
+  }
+
+  .field { margin-bottom: 0.75rem; }
+  .field label {
+    display: block; font-size: 0.78rem; font-weight: 700;
+    color: var(--text-muted); margin-bottom: 0.35rem;
+  }
+  .field textarea {
+    width: 100%; min-height: 88px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--text);
+    font-size: 0.85rem; line-height: 1.45;
+    padding: 0.55rem 0.65rem;
+    font-family: 'Inter', sans-serif; resize: vertical;
+    transition: border-color 0.15s;
+  }
+  .field textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* CONFIRMACIÓN INLINE */
+  .confirm-box {
+    display: none;
+    background: var(--red-soft);
+    border: 1.5px solid #e2b6b6;
+    border-radius: 12px;
+    padding: 0.75rem 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+  .confirm-box.show { display: block; }
+  .confirm-text {
+    font-size: 0.83rem; color: var(--red); font-weight: 600; margin-bottom: 0.6rem;
+  }
+  .confirm-btns { display: flex; gap: 0.45rem; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 10px; padding: 0.48rem 0.85rem;
+    font-size: 0.82rem; font-weight: 700;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: #fff; color: var(--accent);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); background: #f5f7fa; }
+  .btn.danger {
+    border-color: #d7a5a5; background: var(--red-soft); color: var(--red);
+  }
+  .btn.danger:hover { background: #f9dfdf; border-color: var(--red); }
+  .btn.danger.solid {
+    background: var(--red); color: #fff; border-color: var(--red);
+  }
+  .btn.danger.solid:hover { background: #8c3c3c; }
+  .btn:disabled {
+    opacity: 0.45; cursor: not-allowed;
+  }
+
+  /* STATUS */
+  .status {
+    display: none; border-radius: 10px;
+    padding: 0.6rem 0.7rem; font-size: 0.82rem; font-weight: 600;
+    margin-top: 0.75rem;
+  }
+  .status.show { display: block; }
+  .status.ok  { background: #eef8f2; border: 1px solid #b9dec9; color: #1f5e3d; }
+  .status.err { background: var(--red-soft); border: 1px solid #e2b6b6; color: #8e3a3a; }
+
+  @media (max-width: 760px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .layout { grid-template-columns: 1fr; }
+    .panel { position: static; }
+  }
+  @media (max-width: 760px) { body { padding: 1rem 0.75rem 1.3rem; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal de administración">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./admin.html">Inicio</a>
+    <a class="quick-link" href="./usuariosReportadosAdmin.html">Baja de usuarios</a>
+    <a class="quick-link" href="./disputasEvaluacionesAdmin.html">Resolución de disputas</a>
+    <a class="quick-link" href="./gestionReportesAdmin.html">Gestión de reportes</a>
+    <a class="quick-link" href="./eliminarServicio.html">Gestión de servicios</a>
+    <a class="quick-link" href="./historialAdmin.html">Historial</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div class="page-title-row">
+      <div class="title-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+          <line x1="18" y1="8" x2="23" y2="13"/>
+          <line x1="23" y1="8" x2="18" y2="13"/>
+        </svg>
+      </div>
+      <h1>Baja de usuarios</h1>
+    </div>
+    <p class="subtitle">Revisá los usuarios reportados y ejecutá bajas de cuenta cuando corresponda.</p>
+  </div>
+
+  <section class="card">
+    <div class="search-wrap">
+      <input id="search-user" class="search" type="text" placeholder="Buscar por nombre…">
+    </div>
+
+    <div class="layout">
+
+      <!-- LISTA -->
+      <div id="users-list" class="list" aria-label="Usuarios reportados"></div>
+
+      <!-- PANEL DE ACCIÓN -->
+      <aside class="panel" aria-label="Panel de baja">
+        <div class="panel-header">
+          <div class="panel-avatar" id="panel-avatar">?</div>
+          <div>
+            <div class="panel-user-name" id="panel-name">Ningún usuario seleccionado</div>
+            <div class="panel-user-sub" id="panel-sub">Seleccioná un usuario de la lista para ejecutar la baja.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="reason-input">Causa de la baja <span style="font-weight:400;color:var(--text-muted)">(obligatoria)</span></label>
+          <textarea id="reason-input" placeholder="Detallá la causa que justifica la baja de esta cuenta…"></textarea>
+        </div>
+
+        <div class="confirm-box" id="confirm-box">
+          <p class="confirm-text" id="confirm-text">¿Confirmás la baja de esta cuenta? Esta acción queda registrada.</p>
+          <div class="confirm-btns">
+            <button class="btn" type="button" id="btn-cancel-confirm">Cancelar</button>
+            <button class="btn danger solid" type="button" id="btn-confirm-baja">Sí, dar de baja</button>
+          </div>
+        </div>
+
+        <button class="btn danger" type="button" id="btn-deactivate" style="width:100%">Dar de baja</button>
+
+        <div id="status-msg" class="status" role="status" aria-live="polite"></div>
+      </aside>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  var BAJAS_KEY   = 'autoserviceDisabledUsers';
+  var HISTORY_KEY = 'autoserviceAdminHistory';
+  var NOTIF_KEY   = 'autoserviceUserBanNotifications';
+
+  var seedUsers = [
+    { id: 'u-01', name: 'Martin R.',        type: 'Cliente', alerts: 0, reports: [] },
+    { id: 'u-02', name: 'Valentina F.',     type: 'Cliente', alerts: 1, reports: ['Incumplimiento de reserva sin aviso previo.'] },
+    { id: 'u-03', name: 'Mauro P.',         type: 'Cliente', alerts: 3, reports: ['Cancelaciones repetidas sin aviso.', 'Conducta inadecuada con el taller.', 'No se presentó a turno confirmado.'] },
+    { id: 'u-04', name: 'Taller El Gaucho', type: 'Taller',  alerts: 0, reports: [] },
+    { id: 'u-05', name: 'AutoFix Cordón',   type: 'Taller',  alerts: 1, reports: ['Precio cobrado diferente al publicado.'] }
+  ];
+
+  var listEl        = document.getElementById('users-list');
+  var searchEl      = document.getElementById('search-user');
+  var panelAvatar   = document.getElementById('panel-avatar');
+  var panelName     = document.getElementById('panel-name');
+  var panelSub      = document.getElementById('panel-sub');
+  var reasonEl      = document.getElementById('reason-input');
+  var confirmBox    = document.getElementById('confirm-box');
+  var confirmText   = document.getElementById('confirm-text');
+  var btnDeactivate = document.getElementById('btn-deactivate');
+  var btnConfirm    = document.getElementById('btn-confirm-baja');
+  var btnCancel     = document.getElementById('btn-cancel-confirm');
+  var statusEl      = document.getElementById('status-msg');
+
+  var state = { users: loadUsers(), selectedId: null, query: '' };
+
+  function readJson(k, fb) {
+    try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch(e) { return fb; }
+  }
+  function writeJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+  function initials(name) {
+    var parts = (name || '').trim().split(' ');
+    return parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : (name || '?').slice(0, 2).toUpperCase();
+  }
+
+  function nowIso()   { return new Date().toISOString(); }
+  function nowLabel() { return new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' }); }
+
+  function loadUsers() {
+    var base = seedUsers.map(function(u) { return Object.assign({}, u, { reports: u.reports.slice() }); });
+
+    return base;
+  }
+
+  function getBajasMap() {
+    var rows = readJson(BAJAS_KEY, []);
+    var map  = {};
+    rows.forEach(function(r) { if (r && r.username) map[r.username.toLowerCase()] = r; });
+    return map;
+  }
+
+  function getSelected() {
+    if (!state.selectedId) return null;
+    return state.users.find(function(u) { return u.id === state.selectedId; }) || null;
+  }
+
+  function showStatus(msg, isErr) {
+    statusEl.textContent = msg;
+    statusEl.className   = 'status show ' + (isErr ? 'err' : 'ok');
+  }
+  function clearStatus() { statusEl.className = 'status'; statusEl.textContent = ''; }
+
+  function hideConfirm() { confirmBox.classList.remove('show'); }
+  function showConfirm(name) {
+    confirmText.textContent = '¿Confirmás la baja de la cuenta de ' + name + '? Esta acción quedará registrada.';
+    confirmBox.classList.add('show');
+  }
+
+  function updatePanel(user) {
+    hideConfirm();
+    clearStatus();
+    if (!user) {
+      panelAvatar.textContent  = '?';
+      panelAvatar.className    = 'panel-avatar';
+      panelName.textContent    = 'Ningún usuario seleccionado';
+      panelSub.textContent     = 'Seleccioná un usuario de la lista para ejecutar la baja.';
+      return;
+    }
+    panelAvatar.textContent = initials(user.name);
+    panelAvatar.className   = 'panel-avatar';
+    panelName.textContent   = user.name;
+    panelSub.textContent    = (user.type || 'Cliente') + ' · ' + user.alerts + ' reporte' + (user.alerts !== 1 ? 's' : '');
+  }
+
+  function render() {
+    var q    = state.query.trim().toLowerCase();
+    var bMap = getBajasMap();
+    var list = state.users.filter(function(u) {
+      if (!q) return true;
+      return u.name.toLowerCase().indexOf(q) >= 0;
+    });
+
+    if (!list.length) {
+      listEl.innerHTML = '<div class="empty-list">No hay usuarios que coincidan con la búsqueda.</div>';
+      return;
+    }
+
+    listEl.innerHTML = list.map(function(u) {
+      var baja  = bMap[u.name.toLowerCase()];
+      var sel   = u.id === state.selectedId ? ' selected' : '';
+      var deact = baja ? ' deactivated' : '';
+      var reps  = Array.isArray(u.reports) ? u.reports : (u.report ? [u.report] : []);
+
+      var typePill = '<span class="pill ' + (u.type === 'Taller' ? 'taller' : 'cliente') + '">' + (u.type || 'Cliente') + '</span>';
+      var statusPill = baja
+        ? '<span class="pill red">Dada de baja</span>'
+        : '';
+
+      var reportsHtml = reps.length > 0
+        ? '<ul class="report-list">' + reps.map(function(r) { return '<li>' + r + '</li>'; }).join('') + '</ul>'
+        : '<span class="no-reports">Sin reportes</span>';
+
+      return '<article class="user-item' + sel + deact + '" data-id="' + u.id + '">'
+        + '<div class="item-top">'
+          + '<div class="avatar ' + (baja ? 'red' : '') + '">' + initials(u.name) + '</div>'
+          + '<div class="item-info">'
+            + '<div class="item-name">' + u.name + '</div>'
+          + '</div>'
+          + '<div style="display:flex;gap:0.35rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">' + typePill + statusPill + '</div>'
+        + '</div>'
+        + '<div class="item-reports">' + reportsHtml + '</div>'
+      + '</article>';
+    }).join('');
+  }
+
+  function executeBaja(user, reason) {
+    var adminName = localStorage.getItem('autoservice_user_name') || 'Administrador';
+    var bajas = readJson(BAJAS_KEY, []).filter(function(r) { return (r.username || '').toLowerCase() !== user.name.toLowerCase(); });
+    bajas.push({ username: user.name, reason: reason, active: true, by: adminName, atISO: nowIso(), atLabel: nowLabel() });
+    writeJson(BAJAS_KEY, bajas);
+
+    var notifs = readJson(NOTIF_KEY, []);
+    notifs.push({ username: user.name, type: 'baja', title: 'Tu cuenta fue dada de baja', message: 'Causa: ' + reason, by: adminName, atISO: nowIso(), atLabel: nowLabel(), read: false });
+    writeJson(NOTIF_KEY, notifs);
+
+    var hist = readJson(HISTORY_KEY, []);
+    hist.push({ type: 'baja_usuario', title: 'Baja aplicada a ' + user.name, detail: 'Causa: ' + reason, admin: adminName, atISO: nowIso(), atLabel: nowLabel() });
+    writeJson(HISTORY_KEY, hist);
+
+    reasonEl.value   = '';
+    state.selectedId = null;
+    hideConfirm();
+    updatePanel(null);
+    showStatus('La cuenta de ' + user.name + ' fue dada de baja correctamente.', false);
+    render();
+  }
+
+  // Eventos
+  searchEl.addEventListener('input', function() { state.query = searchEl.value || ''; render(); });
+
+  listEl.addEventListener('click', function(e) {
+    var card = e.target.closest('[data-id]');
+    if (!card) return;
+    var bMap = getBajasMap();
+    var u    = state.users.find(function(u) { return u.id === card.getAttribute('data-id'); });
+    if (!u || bMap[u.name.toLowerCase()]) return;
+    state.selectedId = u.id;
+    hideConfirm();
+    clearStatus();
+    updatePanel(u);
+    render();
+  });
+
+  btnDeactivate.addEventListener('click', function() {
+    var user = getSelected();
+    if (!user) { showStatus('Seleccioná un usuario de la lista primero.', true); return; }
+    var reason = reasonEl.value.trim();
+    if (!reason) { showStatus('Ingresá una causa antes de continuar.', true); return; }
+    var bMap = getBajasMap();
+    if (bMap[user.name.toLowerCase()]) { showStatus('La cuenta de ' + user.name + ' ya fue dada de baja.', true); return; }
+    clearStatus();
+    showConfirm(user.name);
+  });
+
+  btnConfirm.addEventListener('click', function() {
+    var user   = getSelected();
+    var reason = reasonEl.value.trim();
+    if (!user || !reason) return;
+    executeBaja(user, reason);
+  });
+
+  btnCancel.addEventListener('click', function() { hideConfirm(); clearStatus(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

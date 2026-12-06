@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Servicios publicados</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+  .page { width: 100%; max-width: 960px; margin: 0 auto; }
+  .topbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .topbar > div {
+    flex: 1;
+    min-width: 240px;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: -1;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    text-decoration: none;
+    padding: 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .back-link:hover {
+    border-color: var(--accent);
+    background: #f7f9fc;
+  }
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 1.2rem;
+  }
+
+  .publish-form {
+    display: grid;
+    grid-template-columns: 1.1fr 0.7fr 0.7fr;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-field {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .form-field label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .form-field input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-size: 0.88rem;
+    padding: 0.55rem 0.6rem;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .publish-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.9rem;
+  }
+
+  .confirm-msg {
+    display: none;
+    margin-bottom: 0.95rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid #b9dec9;
+    background: #eef8f2;
+    color: #1f5e3d;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .confirm-msg.show {
+    display: block;
+  }
+
+  .confirm-msg.error {
+    border-color: #e2b6b6;
+    background: #fcecec;
+    color: #8e3a3a;
+  }
+
+  .list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .service-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0.9rem;
+  }
+  .service-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 0.35rem;
+  }
+  .service-title { font-size: 0.96rem; font-weight: 700; color: var(--text); }
+  .service-meta { display: block; color: var(--text-muted); font-size: 0.84rem; margin-bottom: 0.2rem; }
+  .service-price { font-size: 0.95rem; font-weight: 800; color: var(--green); white-space: nowrap; }
+  .service-detail { color: var(--text-muted); font-size: 0.88rem; line-height: 1.45; }
+  .service-footer { display: flex; justify-content: flex-end; margin-top: 0.75rem; gap: 0.5rem; }
+  .service-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .service-btn:hover {
+    border-color: var(--accent);
+    background: #f7f9fc;
+  }
+
+  .service-btn.primary { border-color: var(--green); background: var(--green); color: #fff; }
+
+  .service-btn.primary:hover {
+    border-color: #23613f;
+    background: #23613f;
+    color: #fff;
+  }
+
+  .service-btn.danger {
+    border-color: #d7a5a5;
+    color: #a34747;
+  }
+
+  .service-btn.danger:hover {
+    border-color: #c88989;
+    background: #fcecec;
+  }
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  @media (max-width: 760px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .publish-form { grid-template-columns: 1fr; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="quick-nav" aria-label="Navegación principal del taller">
+      <span class="nav-brand">
+        <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+          <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+          <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+          <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+          <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        </svg>
+        AutoService
+      </span>
+      <a class="quick-link" href="./taller.html">Inicio</a>
+      <a class="quick-link" href="./miTaller.html">Mi taller</a>
+      <a class="quick-link" href="./serviciosPublicados.html">Servicios</a>
+      <a class="quick-link" href="./agendaDiaria.html">Agenda</a>
+      <a class="quick-link" href="./notificacionesTaller.html">Notificaciones</a>
+      <a class="quick-link" href="./evaluarUsuarios.html">Evaluaciones</a>
+      <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+    </nav>
+    <div class="topbar">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+          <div style="width:32px;height:32px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <h1>Servicios publicados</h1>
+        </div>
+        <p class="subtitle">Gestioná servicios activos, costos y tiempos estimados.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <form id="publish-form">
+        <div class="publish-form">
+          <div class="form-field">
+            <label for="tipo-servicio">Tipo de servicio</label>
+            <input id="tipo-servicio" name="tipo-servicio" type="text" placeholder="Ej: Alineación" required>
+          </div>
+          <div class="form-field">
+            <label for="costo-servicio">Costo</label>
+            <input id="costo-servicio" name="costo-servicio" type="number" min="1" placeholder="Ej: 1200" required>
+          </div>
+          <div class="form-field">
+            <label for="demora-servicio">Demora estimada</label>
+            <input id="demora-servicio" name="demora-servicio" type="text" placeholder="Ej: 50 min" required>
+          </div>
+        </div>
+        <div class="publish-actions">
+          <button class="service-btn primary" type="submit">Publicar servicio</button>
+        </div>
+      </form>
+
+      <div id="confirmacion-publicacion" class="confirm-msg" role="status" aria-live="polite"></div>
+      <div id="services-list" class="list"></div>
+    </section>
+  </main>
+
+  <script>
+    var STORAGE_KEY = 'autoservice_taller_servicios';
+
+    var DEFAULT_SERVICES = [
+      { id: 'svc-d1', tipo: 'Cambio de aceite', costo: '850',   demora: '45 min' },
+      { id: 'svc-d2', tipo: 'Cambio de neumático', costo: '600', demora: '30 min' },
+      { id: 'svc-d3', tipo: 'Diagnóstico computarizado', costo: '1500', demora: '1 h' }
+    ];
+
+    var form         = document.getElementById('publish-form');
+    var tipoInput    = document.getElementById('tipo-servicio');
+    var costoInput   = document.getElementById('costo-servicio');
+    var demoraInput  = document.getElementById('demora-servicio');
+    var confirmacion = document.getElementById('confirmacion-publicacion');
+    var servicesList = document.getElementById('services-list');
+    var submitBtn    = form.querySelector('button[type="submit"]');
+    var editingId    = null;
+
+    function readServices() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (e) { return null; }
+    }
+
+    function saveServices(services) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(services));
+    }
+
+    function loadServices() {
+      var saved = readServices();
+      if (!saved) {
+        saveServices(DEFAULT_SERVICES);
+        return DEFAULT_SERVICES.slice();
+      }
+      return saved;
+    }
+
+    function showMessage(msg, isError) {
+      confirmacion.textContent = msg;
+      confirmacion.classList.add('show');
+      confirmacion.classList.toggle('error', !!isError);
+    }
+
+    function formatCosto(val) {
+      var n = Number(String(val).replace(/\./g, '').replace(',', '.'));
+      return isNaN(n) ? val : n.toLocaleString('es-UY');
+    }
+
+    function createItemEl(svc) {
+      var el = document.createElement('div');
+      el.className = 'service-item';
+      el.dataset.id = svc.id;
+      el.innerHTML =
+        '<div class="service-head">' +
+          '<div>' +
+            '<div class="service-title">' + svc.tipo + '</div>' +
+            '<div class="service-meta">Demora: ' + svc.demora + '</div>' +
+          '</div>' +
+          '<div class="service-price">$' + formatCosto(svc.costo) + '</div>' +
+        '</div>' +
+        '<div class="service-footer">' +
+          '<button class="service-btn js-edit" type="button">Editar</button>' +
+          '<button class="service-btn danger js-delete" type="button">Eliminar</button>' +
+        '</div>';
+      return el;
+    }
+
+    function render(services) {
+      servicesList.innerHTML = '';
+      if (!services.length) {
+        servicesList.innerHTML = '<p style="color:var(--text-muted);font-size:0.86rem;padding:0.5rem 0;">No hay servicios publicados todavía.</p>';
+        return;
+      }
+      services.forEach(function(svc) { servicesList.appendChild(createItemEl(svc)); });
+    }
+
+    var services = loadServices();
+    render(services);
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var tipoVal   = tipoInput.value.trim();
+      var costoVal  = costoInput.value.trim();
+      var demoraVal = demoraInput.value.trim();
+
+      if (!tipoVal || !costoVal || !demoraVal) {
+        showMessage('Completá todos los campos antes de publicar.', true);
+        return;
+      }
+
+      if (editingId) {
+        var idx = services.findIndex(function(s) { return s.id === editingId; });
+        if (idx !== -1) services[idx] = { id: editingId, tipo: tipoVal, costo: costoVal, demora: demoraVal };
+        showMessage('Servicio actualizado con éxito.', false);
+        editingId = null;
+        submitBtn.textContent = 'Publicar servicio';
+      } else {
+        services.unshift({ id: 'svc-' + Date.now(), tipo: tipoVal, costo: costoVal, demora: demoraVal });
+        showMessage('Servicio publicado. Ya aparece en las búsquedas de usuarios.', false);
+      }
+
+      saveServices(services);
+      render(services);
+      form.reset();
+    });
+
+    servicesList.addEventListener('click', function (event) {
+      var target = event.target;
+      var item = target.closest('.service-item');
+      if (!item) return;
+      var id = item.dataset.id;
+
+      if (target.classList.contains('js-delete')) {
+        services = services.filter(function(s) { return s.id !== id; });
+        saveServices(services);
+        render(services);
+        if (editingId === id) { editingId = null; form.reset(); submitBtn.textContent = 'Publicar servicio'; }
+        showMessage('Servicio eliminado.', false);
+        return;
+      }
+
+      if (target.classList.contains('js-edit')) {
+        var svc = services.find(function(s) { return s.id === id; });
+        if (!svc) return;
+        editingId = id;
+        tipoInput.value  = svc.tipo;
+        costoInput.value = svc.costo;
+        demoraInput.value = svc.demora;
+        submitBtn.textContent = 'Guardar cambios';
+        tipoInput.focus();
+        showMessage('Editando servicio: completá el formulario y presioná Guardar cambios.', false);
+      }
+    });
+  </script>
+</body>
+</html>

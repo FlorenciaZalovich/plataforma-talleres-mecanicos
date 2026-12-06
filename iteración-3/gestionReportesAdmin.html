@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Gestion de reportes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-soft: #f7f8fa;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --amber: #9a6700;
+    --amber-soft: #fff3d6;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page { max-width: 1080px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); margin-top: 0.35rem; font-size: 0.94rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 1.1rem;
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 0.7rem;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: flex-end;
+    margin-bottom: 0.8rem;
+  }
+
+  .field { display: grid; gap: 0.35rem; margin-bottom: 0.6rem; }
+  .toolbar .field { margin-bottom: 0; min-width: 220px; }
+
+  .field label { color: var(--text-muted); font-size: 0.79rem; font-weight: 700; }
+
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.84rem;
+    padding: 0.55rem 0.6rem;
+  }
+
+  .field textarea { min-height: 88px; resize: vertical; }
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .status-block {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 0.9rem;
+  }
+
+  .list { display: grid; gap: 0.75rem; }
+
+  .item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.85rem;
+    cursor: pointer;
+  }
+
+  .item:hover { border-color: #bbc5d2; }
+  .item.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .title { font-size: 0.95rem; font-weight: 800; }
+  .meta { margin-top: 0.2rem; color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.gray { background: #edf1f5; color: #516070; }
+
+  .detail-panel {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.9rem;
+  }
+
+  .detail-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 0.45rem; }
+  .detail-sub { color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; margin-bottom: 0.8rem; }
+
+  .parties { display: grid; gap: 0.6rem; }
+
+  .party {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.72rem;
+  }
+
+  .party h3 { font-size: 0.86rem; margin-bottom: 0.25rem; }
+  .party .score { font-size: 0.82rem; color: var(--accent); font-weight: 700; }
+  .party p { color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; margin-top: 0.2rem; }
+
+  .resolution-form { margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+
+  .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 0.42rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn.primary { border-color: var(--green); background: var(--green); color: #fff; }
+  .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+  .status {
+    display: none;
+    margin-top: 0.6rem;
+    border-radius: 10px;
+    padding: 0.6rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .status.show { display: block; }
+  .status.ok { background: #eef8f2; border: 1px solid #b9dec9; color: #1f5e3d; }
+  .status.error { background: #fcecec; border: 1px solid #e2b6b6; color: #8e3a3a; }
+
+  .empty {
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    padding: 0.85rem;
+    text-align: center;
+    font-size: 0.84rem;
+  }
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { body { padding: 1rem 0.75rem 1.3rem; } }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="quick-nav" aria-label="Navegación principal de administración">
+      <span class="nav-brand">
+        <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+          <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+          <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+          <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+          <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        </svg>
+        AutoService
+      </span>
+      <a class="quick-link" href="./admin.html">Inicio</a>
+      <a class="quick-link" href="./usuariosReportadosAdmin.html">Baja de usuarios</a>
+      <a class="quick-link" href="./disputasEvaluacionesAdmin.html">Resolución de disputas</a>
+      <a class="quick-link" href="./gestionReportesAdmin.html">Gestión de reportes</a>
+      <a class="quick-link" href="./eliminarServicio.html">Gestión de servicios</a>
+      <a class="quick-link" href="./historialAdmin.html">Historial</a>
+      <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+    </nav>
+    <div class="topbar">
+      <div>
+        <div class="page-title-row">
+          <div class="title-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+            </svg>
+          </div>
+          <h1>Gestión de reportes</h1>
+        </div>
+        <p class="subtitle">Revisión de reportes de la comunidad y cierre administrativo de casos.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="toolbar" aria-label="Filtros de reportes">
+        <div class="field">
+          <label for="reports-filter">Estado del reporte</label>
+          <select id="reports-filter">
+            <option value="todos" selected>Todos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="resuelto">Resuelto</option>
+            <option value="desestimado">Desestimado</option>
+          </select>
+        </div>
+        <div id="reports-count" class="status-block">0 reportes</div>
+      </div>
+
+      <div class="layout">
+        <div id="reports-list" class="list" aria-label="Listado de reportes"></div>
+
+        <aside class="detail-panel" aria-label="Detalle y resolucion de reporte">
+          <div id="report-detail-title" class="detail-title">Selecciona un reporte</div>
+          <div id="report-detail-sub" class="detail-sub">Elige un reporte para revisar su detalle y tomar una decision.</div>
+
+          <div id="report-parties" class="parties"></div>
+
+          <div class="resolution-form">
+            <div class="field">
+              <label for="report-resolution-action">Decision sobre reporte</label>
+              <select id="report-resolution-action">
+                <option value="">Seleccionar decision</option>
+                <option value="resuelto">Marcar como resuelto</option>
+                <option value="desestimado">Marcar como desestimado</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="report-user-action">Accion sobre usuario reportado</label>
+              <select id="report-user-action">
+                <option value="sin_accion">Sin accion disciplinaria</option>
+                <option value="advertencia">Enviar advertencia</option>
+                <option value="suspender_7">Suspender por 7 dias</option>
+                <option value="baja">Dar de baja usuario</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="report-resolution-reason">Justificacion (obligatoria)</label>
+              <textarea id="report-resolution-reason" placeholder="Detalla por que tomaste esta decision."></textarea>
+            </div>
+
+            <div class="actions">
+              <button id="btn-resolve-report" class="btn primary" type="button">Resolver reporte</button>
+            </div>
+            <div id="report-status-msg" class="status" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var HISTORY_KEY = 'autoserviceAdminHistory';
+      var REPORTS_KEY = 'autoserviceAdminCommunityReports';
+      var REPORTER_NOTIFICATIONS_KEY = 'autoserviceCommunityReportNotifications';
+      var USER_ACTIONS_KEY = 'autoserviceAdminUserActions';
+
+      var fallbackReports = [
+        {
+          id: 'rpt-01',
+          reporter: 'Camila R.',
+          reportedUser: 'Nicolas T.',
+          category: 'Comportamiento inadecuado',
+          service: 'Balanceo y alineacion',
+          detail: 'Durante la entrega hubo insultos al personal del taller.',
+          evidence: 'Captura de chat adjunta por el taller.',
+          status: 'Pendiente',
+          resolution: null,
+          createdAtLabel: nowLabel()
+        },
+        {
+          id: 'rpt-02',
+          reporter: 'Taller Centro',
+          reportedUser: 'Rocio M.',
+          category: 'Incumplimiento de reserva',
+          service: 'Cambio de frenos',
+          detail: 'El usuario confirmo asistencia y no se presento al turno en dos ocasiones.',
+          evidence: 'Registro de turnos y cancelaciones tardias.',
+          status: 'Pendiente',
+          resolution: null,
+          createdAtLabel: nowLabel()
+        },
+        {
+          id: 'rpt-03',
+          reporter: 'Sofia V.',
+          reportedUser: 'Martin Q.',
+          category: 'Lenguaje ofensivo',
+          service: 'Cambio de aceite',
+          detail: 'El usuario utilizo lenguaje ofensivo durante la coordinacion del turno.',
+          evidence: 'Registro de mensajes en el chat de la reserva.',
+          status: 'Resuelto',
+          resolution: {
+            decision: 'Resuelto',
+            userAction: 'advertencia',
+            reason: 'Se verifico el comportamiento reportado y se aplico advertencia formal.',
+            by: 'Administrador',
+            atISO: new Date(Date.now() - 86400000).toISOString(),
+            atLabel: new Date(Date.now() - 86400000).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' })
+          },
+          createdAtLabel: new Date(Date.now() - 172800000).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' })
+        },
+        {
+          id: 'rpt-04',
+          reporter: 'Taller Sur',
+          reportedUser: 'Carla D.',
+          category: 'Reporte sin evidencia suficiente',
+          service: 'Diagnostico computarizado',
+          detail: 'Se reporto un supuesto incumplimiento, pero no se adjuntaron pruebas verificables.',
+          evidence: 'No se encontraron respaldos en chat ni en registro de reserva.',
+          status: 'Desestimado',
+          resolution: {
+            decision: 'Desestimado',
+            userAction: 'sin_accion',
+            reason: 'No hay evidencia suficiente para sostener el reporte.',
+            by: 'Administrador',
+            atISO: new Date(Date.now() - 43200000).toISOString(),
+            atLabel: new Date(Date.now() - 43200000).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' })
+          },
+          createdAtLabel: new Date(Date.now() - 129600000).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' })
+        }
+      ];
+
+      var reportsFilterEl = document.getElementById('reports-filter');
+      var reportsCountEl = document.getElementById('reports-count');
+      var reportsListEl = document.getElementById('reports-list');
+      var reportDetailTitleEl = document.getElementById('report-detail-title');
+      var reportDetailSubEl = document.getElementById('report-detail-sub');
+      var reportPartiesEl = document.getElementById('report-parties');
+      var reportActionEl = document.getElementById('report-resolution-action');
+      var reportUserActionEl = document.getElementById('report-user-action');
+      var reportReasonEl = document.getElementById('report-resolution-reason');
+      var reportResolveBtn = document.getElementById('btn-resolve-report');
+      var reportStatusEl = document.getElementById('report-status-msg');
+
+      var state = {
+        reports: loadReports(),
+        selectedReportId: null
+      };
+
+      ensureDemoResolvedAndDismissedReports();
+
+      function readJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function loadReports() {
+        var fromStorage = readJson(REPORTS_KEY, []);
+        var base = fallbackReports.map(function(r) { return Object.assign({}, r); });
+        if (Array.isArray(fromStorage)) {
+          fromStorage.forEach(function(r) {
+            if (!r || !r.id) return;
+            if (!base.some(function(b) { return b.id === r.id; })) base.push(r);
+            else {
+              var idx = base.findIndex ? base.findIndex(function(b) { return b.id === r.id; }) : -1;
+              if (idx >= 0 && r.resolution) base[idx] = r;
+            }
+          });
+        }
+        return base;
+      }
+
+      function saveReports() {
+        writeJson(REPORTS_KEY, state.reports);
+      }
+
+      function ensureDemoResolvedAndDismissedReports() {
+        var ids = {};
+        state.reports.forEach(function (row) {
+          if (row && row.id) ids[row.id] = true;
+        });
+
+        var extras = fallbackReports.filter(function (row) {
+          return row && (row.id === 'rpt-03' || row.id === 'rpt-04') && !ids[row.id];
+        });
+
+        if (!extras.length) return;
+        state.reports = state.reports.concat(extras);
+        saveReports();
+      }
+
+      function nowIso() {
+        return new Date().toISOString();
+      }
+
+      function nowLabel() {
+        return new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+      }
+
+      function showStatus(message, isError) {
+        reportStatusEl.textContent = message;
+        reportStatusEl.className = 'status show ' + (isError ? 'error' : 'ok');
+      }
+
+      function clearStatus() {
+        reportStatusEl.className = 'status';
+        reportStatusEl.textContent = '';
+      }
+
+      function clearForm() {
+        reportActionEl.value = '';
+        reportUserActionEl.value = 'sin_accion';
+        reportReasonEl.value = '';
+      }
+
+      function selectedReport() {
+        if (!state.selectedReportId) return null;
+        return state.reports.find(function (r) { return r.id === state.selectedReportId; }) || null;
+      }
+
+      function normalizeReportStatus(status) {
+        var value = (status || '').toLowerCase();
+        if (value.indexOf('resuelt') >= 0) return 'resuelto';
+        if (value.indexOf('desestim') >= 0) return 'desestimado';
+        return 'pendiente';
+      }
+
+      function reportStatusPillClass(status) {
+        var normalized = normalizeReportStatus(status);
+        if (normalized === 'resuelto') return 'green';
+        if (normalized === 'desestimado') return 'gray';
+        return 'amber';
+      }
+
+      function filteredReports() {
+        var filter = reportsFilterEl.value || 'todos';
+        if (filter === 'todos') return state.reports.slice();
+        return state.reports.filter(function (r) {
+          return normalizeReportStatus(r.status) === filter;
+        });
+      }
+
+      function renderReportsList() {
+        var rows = filteredReports();
+        reportsCountEl.textContent = rows.length + ' reportes';
+
+        if (!rows.length) {
+          reportsListEl.innerHTML = '<div class="empty">No hay reportes para el estado seleccionado.</div>';
+          return;
+        }
+
+        reportsListEl.innerHTML = rows.map(function (item) {
+          var selectedClass = item.id === state.selectedReportId ? ' selected' : '';
+          var summary = 'Reporta: ' + item.reporter + ' · Reportado: ' + item.reportedUser;
+          return (
+            '<article class="item' + selectedClass + '" data-report-id="' + item.id + '">' +
+              '<div class="item-head">' +
+                '<div>' +
+                  '<div class="title">' + item.category + '</div>' +
+                  '<div class="meta">' + summary + '</div>' +
+                '</div>' +
+                '<span class="pill ' + reportStatusPillClass(item.status) + '">' + item.status + '</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderReportDetail() {
+        clearStatus();
+        var report = selectedReport();
+
+        if (!report) {
+          reportDetailTitleEl.textContent = 'Selecciona un reporte';
+          reportDetailSubEl.textContent = 'Elige un reporte para revisar su detalle y tomar una decision.';
+          reportPartiesEl.innerHTML = '';
+          reportResolveBtn.disabled = false;
+          clearForm();
+          return;
+        }
+
+        reportDetailTitleEl.textContent = 'Reporte ' + report.id + ' · ' + report.category;
+        reportDetailSubEl.textContent = 'Servicio vinculado: ' + report.service + ' · Estado: ' + report.status;
+
+        reportPartiesEl.innerHTML =
+          '<article class="party">' +
+            '<h3>Reportante</h3>' +
+            '<div class="score">' + report.reporter + '</div>' +
+            '<p>' + report.detail + '</p>' +
+          '</article>' +
+          '<article class="party">' +
+            '<h3>Usuario reportado</h3>' +
+            '<div class="score">' + report.reportedUser + '</div>' +
+            '<p>Evidencia/soporte: ' + report.evidence + '</p>' +
+          '</article>';
+
+        if (report.resolution) {
+          reportPartiesEl.innerHTML +=
+            '<article class="party">' +
+              '<h3>Resolucion registrada</h3>' +
+              '<div class="score">' + (report.resolution.atLabel || '-') + '</div>' +
+              '<p>Decision: ' + report.resolution.decision + '. Accion sobre usuario: ' + report.resolution.userAction +
+              '. Justificacion: ' + report.resolution.reason + '</p>' +
+            '</article>';
+          reportResolveBtn.disabled = true;
+          showStatus('Este reporte ya fue cerrado y no puede volver a resolverse.', true);
+        } else {
+          reportResolveBtn.disabled = false;
+        }
+      }
+
+      function pushReportHistory(report, decision, reason, userAction, adminName) {
+        var history = readJson(HISTORY_KEY, []);
+        var title = decision === 'resuelto'
+          ? 'Reporte comunitario resuelto'
+          : 'Reporte comunitario desestimado';
+
+        var detail = 'Reporte ' + report.id + ' (' + report.category + ') de ' + report.reporter +
+          ' sobre ' + report.reportedUser + '. Justificacion: ' + reason + '. Accion sobre usuario: ' + userAction + '.';
+
+        history.push({
+          type: 'resolucion_reporte',
+          title: title,
+          detail: detail,
+          admin: adminName,
+          atISO: nowIso(),
+          atLabel: nowLabel()
+        });
+        writeJson(HISTORY_KEY, history);
+      }
+
+      function pushReportNotifications(report, decision, reason, userAction, adminName) {
+        var reporterRows = readJson(REPORTER_NOTIFICATIONS_KEY, []);
+        var decisionText = decision === 'resuelto' ? 'resuelto' : 'desestimado';
+        var reporterMessage = 'Tu reporte ' + report.id + ' fue ' + decisionText + '. Justificacion: ' + reason + '.';
+
+        reporterRows.push({
+          reportId: report.id,
+          recipient: report.reporter,
+          message: reporterMessage,
+          by: adminName,
+          atISO: nowIso(),
+          atLabel: nowLabel()
+        });
+        writeJson(REPORTER_NOTIFICATIONS_KEY, reporterRows);
+
+        var userActions = readJson(USER_ACTIONS_KEY, []);
+        if (userAction !== 'sin_accion') {
+          userActions.push({
+            reportId: report.id,
+            targetUser: report.reportedUser,
+            action: userAction,
+            reason: reason,
+            by: adminName,
+            atISO: nowIso(),
+            atLabel: nowLabel()
+          });
+        }
+        writeJson(USER_ACTIONS_KEY, userActions);
+      }
+
+      function resolveReport() {
+        var report = selectedReport();
+        if (!report) {
+          showStatus('Selecciona un reporte para resolver.', true);
+          return;
+        }
+
+        if (report.resolution) {
+          showStatus('Este reporte ya fue cerrado y no puede volver a resolverse.', true);
+          return;
+        }
+
+        var decision = reportActionEl.value;
+        var userAction = reportUserActionEl.value || 'sin_accion';
+        var reason = (reportReasonEl.value || '').trim();
+
+        if (!decision) {
+          showStatus('Selecciona una decision para continuar.', true);
+          return;
+        }
+
+        if (!reason) {
+          showStatus('Debes ingresar una justificacion obligatoria.', true);
+          return;
+        }
+
+        var decisionLabel = decision === 'resuelto' ? 'resolver' : 'desestimar';
+        if (!window.confirm('Confirmas ' + decisionLabel + ' este reporte?')) {
+          showStatus('Resolucion cancelada por el administrador.', true);
+          return;
+        }
+
+        var adminName = localStorage.getItem('autoservice_user_name') || 'Administrador';
+        report.status = decision === 'resuelto' ? 'Resuelto' : 'Desestimado';
+        report.resolution = {
+          decision: report.status,
+          userAction: userAction,
+          reason: reason,
+          by: adminName,
+          atISO: nowIso(),
+          atLabel: nowLabel()
+        };
+
+        pushReportNotifications(report, decision, reason, userAction, adminName);
+        pushReportHistory(report, decision, reason, userAction, adminName);
+        saveReports();
+
+        clearForm();
+        renderReportsList();
+        renderReportDetail();
+        showStatus('Reporte cerrado, notificado y registrado en historial.', false);
+      }
+
+      reportsListEl.addEventListener('click', function (event) {
+        var card = event.target.closest('[data-report-id]');
+        if (!card) return;
+        state.selectedReportId = card.getAttribute('data-report-id');
+        clearForm();
+        renderReportsList();
+        renderReportDetail();
+      });
+
+      reportsFilterEl.addEventListener('change', function () {
+        if (state.selectedReportId) {
+          var selectedStillVisible = filteredReports().some(function (r) {
+            return r.id === state.selectedReportId;
+          });
+          if (!selectedStillVisible) state.selectedReportId = null;
+        }
+        renderReportsList();
+        renderReportDetail();
+      });
+
+      reportResolveBtn.addEventListener('click', resolveReport);
+
+      renderReportsList();
+      renderReportDetail();
+    })();
+  </script>
+</body>
+</html>

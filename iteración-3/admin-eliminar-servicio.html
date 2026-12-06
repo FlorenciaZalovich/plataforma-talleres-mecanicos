@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService — Admin: Eliminar servicio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #2d7a4f;
+    --green-light: #e8f5ee;
+    --green-dark: #1a5c38;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --red-dark: #991b1b;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #ffffff;
+    --bg-subtle: #f9fafb;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg-subtle); min-height: 100vh; padding: 2.5rem 2rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .admin-badge {
+    background: #1a1a2e; color: white; padding: 4px 10px;
+    border-radius: 6px; font-size: 12px; font-weight: 600;
+  }
+  .page-title { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+  .logout-btn {
+    background: none; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 7px 14px; font-family: 'Inter', sans-serif; font-size: 13px;
+    font-weight: 500; color: var(--text-muted); cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .logout-btn:hover { border-color: var(--green); color: var(--green-dark); }
+
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 9px 14px; max-width: 380px;
+    margin-bottom: 1rem;
+  }
+  .search-bar input { border: none; outline: none; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text); width: 100%; background: transparent; }
+  .search-bar input::placeholder { color: #9ca3af; }
+
+  .results-count { font-size: 13px; color: var(--text-muted); margin-bottom: 1rem; }
+
+  .table-card { background: var(--bg); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--bg-subtle); }
+  th {
+    text-align: left; padding: 12px 16px; font-size: 12px;
+    font-weight: 600; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.05em; border-bottom: 1.5px solid var(--border);
+  }
+  td { padding: 14px 16px; font-size: 14px; color: var(--text); border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg-subtle); }
+
+  .taller-name { font-weight: 600; color: var(--text); }
+  .taller-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; background: var(--green-light); color: var(--green-dark); }
+  .price { font-weight: 600; color: var(--text); }
+
+  .btn-eliminar {
+    background: none; border: 1.5px solid var(--red); border-radius: 8px;
+    padding: 6px 12px; font-family: 'Inter', sans-serif; font-size: 13px;
+    font-weight: 500; color: var(--red); cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-eliminar:hover { background: var(--red); color: white; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 100;
+    align-items: center; justify-content: center; padding: 1.5rem;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--bg); border-radius: 20px; padding: 2rem;
+    max-width: 420px; width: 100%; text-align: center;
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-icon {
+    width: 64px; height: 64px; background: var(--red-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;
+  }
+  .modal-icon.success { background: var(--green-light); }
+  .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+  .modal-text { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+  .modal-servicio {
+    background: var(--bg-subtle); border-radius: 10px; padding: 10px 14px;
+    text-align: left; margin-bottom: 1.5rem; font-size: 13px; color: var(--text); line-height: 1.8;
+  }
+  .motivo-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; text-align: left; display: block; }
+  .motivo-select {
+    width: 100%; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text);
+    background: var(--bg); outline: none; margin-bottom: 1.25rem;
+  }
+  .motivo-select:focus { border-color: var(--red); }
+  .modal-actions { display: flex; gap: 10px; }
+  .btn-cancelar {
+    flex: 1; padding: 11px; background: var(--bg-subtle); border: 1.5px solid var(--border);
+    border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 14px;
+    font-weight: 600; color: var(--text-muted); cursor: pointer; transition: border-color 0.15s;
+  }
+  .btn-cancelar:hover { border-color: var(--green); color: var(--green-dark); }
+  .btn-confirmar-eliminar {
+    flex: 1; padding: 11px; background: var(--red); border: none;
+    border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 14px;
+    font-weight: 700; color: white; cursor: pointer; transition: background 0.15s;
+  }
+  .btn-confirmar-eliminar:hover { background: var(--red-dark); }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-left">
+      <span class="admin-badge">ADMIN</span>
+      <h1 class="page-title">Gestión de servicios</h1>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='autoservice.html'">Cerrar sesión</button>
+  </div>
+
+  <div class="search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" placeholder="Buscar por taller o servicio..." oninput="filtrar(this.value)">
+  </div>
+
+  <p class="results-count" id="results-count">6 servicios publicados</p>
+
+  <div class="table-card">
+    <table id="tabla-servicios">
+      <thead>
+        <tr>
+          <th>Taller</th>
+          <th>Servicio</th>
+          <th>Tipo</th>
+          <th>Precio</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr>
+          <td><div class="taller-name">Taller El Gaucho</div><div class="taller-meta">Pocitos</div></td>
+          <td>Cambio de aceite y filtro</td>
+          <td><span class="tag">Mecánica</span></td>
+          <td class="price">$850</td>
+          <td><button class="btn-eliminar" onclick="abrirModal('Cambio de aceite y filtro', 'Taller El Gaucho')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Eliminar
+          </button></td>
+        </tr>
+        <tr>
+          <td><div class="taller-name">AutoFix Cordón</div><div class="taller-meta">Cordón</div></td>
+          <td>Reparación de chapa</td>
+          <td><span class="tag">Chapería</span></td>
+          <td class="price">$4.500</td>
+          <td><button class="btn-eliminar" onclick="abrirModal('Reparación de chapa', 'AutoFix Cordón')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Eliminar
+          </button></td>
+        </tr>
+        <tr>
+          <td><div class="taller-name">Gomería Palermo</div><div class="taller-meta">Palermo</div></td>
+          <td>Cambio de neumático</td>
+          <td><span class="tag">Gomería</span></td>
+          <td class="price">$600</td>
+          <td><button class="btn-eliminar" onclick="abrirModal('Cambio de neumático', 'Gomería Palermo')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Eliminar
+          </button></td>
+        </tr>
+        <tr>
+          <td><div class="taller-name">Mecánica Integral</div><div class="taller-meta">Prado</div></td>
+          <td>Diagnóstico computarizado</td>
+          <td><span class="tag">Mecánica</span></td>
+          <td class="price">$1.500</td>
+          <td><button class="btn-eliminar" onclick="abrirModal('Diagnóstico computarizado', 'Mecánica Integral')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Eliminar
+          </button></td>
+        </tr>
+        <tr>
+          <td><div class="taller-name">TallerTech Centro</div><div class="taller-meta">Centro</div></td>
+          <td>Instalación de audio</td>
+          <td><span class="tag">Electricidad</span></td>
+          <td class="price">$2.200</td>
+          <td><button class="btn-eliminar" onclick="abrirModal('Instalación de audio', 'TallerTech Centro')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Eliminar
+          </button></td>
+        </tr>
+        <tr>
+          <td><div class="taller-name">Taller El Gaucho</div><div class="taller-meta">Pocitos</div></td>
+          <td>Alineación y balanceo</td>
+          <td><span class="tag">Mecánica</span></td>
+          <td class="price">$1.100</td>
+          <td><button class="btn-eliminar" onclick="abrirModal('Alineación y balanceo', 'Taller El Gaucho')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Eliminar
+          </button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Modal confirmación -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-content">
+    <div class="modal-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+        <path d="M10 11v6M14 11v6"/>
+        <path d="M9 6V4h6v2"/>
+      </svg>
+    </div>
+    <p class="modal-title">¿Eliminar este servicio?</p>
+    <p class="modal-text">Esta acción no se puede deshacer. El taller recibirá una notificación con el motivo.</p>
+    <div class="modal-servicio" id="modal-detalle"></div>
+    <label class="motivo-label">Motivo de eliminación</label>
+    <select class="motivo-select" id="motivo-select">
+      <option value="">Seleccioná un motivo...</option>
+      <option value="precio">Precio engañoso o incorrecto</option>
+      <option value="descripcion">Descripción falsa o engañosa</option>
+      <option value="politicas">Incumplimiento de políticas de la plataforma</option>
+      <option value="reportes">Múltiples reportes de usuarios</option>
+      <option value="otro">Otro</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-confirmar-eliminar" onclick="confirmarEliminar()">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let servicioActual = '';
+  let tallerActual = '';
+
+  function abrirModal(servicio, taller) {
+    servicioActual = servicio;
+    tallerActual = taller;
+    document.getElementById('modal-detalle').innerHTML = `<strong>Servicio:</strong> ${servicio}<br><strong>Taller:</strong> ${taller}`;
+    document.getElementById('motivo-select').value = '';
+    document.getElementById('modal-overlay').classList.add('show');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modal-overlay').classList.remove('show');
+  }
+
+  function confirmarEliminar() {
+    const motivo = document.getElementById('motivo-select').value;
+    if (!motivo) { alert('Por favor seleccioná un motivo.'); return; }
+    document.getElementById('modal-content').innerHTML = `
+      <div class="modal-icon success">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2.5">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <p class="modal-title">Servicio eliminado</p>
+      <p class="modal-text">El servicio "<strong>${servicioActual}</strong>" fue eliminado. El taller <strong>${tallerActual}</strong> recibirá una notificación.</p>
+      <button class="btn-confirmar-eliminar" style="width:100%; margin-top:0;" onclick="location.reload()">Volver a la lista</button>
+    `;
+  }
+
+  function filtrar(texto) {
+    const rows = document.querySelectorAll('#tbody tr');
+    let visibles = 0;
+    rows.forEach(row => {
+      if (row.textContent.toLowerCase().includes(texto.toLowerCase())) { row.style.display = ''; visibles++; }
+      else { row.style.display = 'none'; }
+    });
+    document.getElementById('results-count').textContent = `${visibles} servicio${visibles !== 1 ? 's' : ''} publicado${visibles !== 1 ? 's' : ''}`;
+  }
+</script>
+</body>
+</html>

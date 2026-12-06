@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Registrá tu taller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 2rem 1.5rem 2.5rem;
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+
+  .page { width: 100%; max-width: 640px; }
+
+  .brand {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 1rem; font-weight: 800; color: var(--green);
+    margin-bottom: 1.5rem; letter-spacing: -0.01em;
+  }
+
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 2rem;
+  }
+
+  .card-header { margin-bottom: 1.5rem; }
+  .step-label {
+    font-size: 0.72rem; font-weight: 700; color: var(--green);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem;
+  }
+  h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: var(--text); }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.35rem; }
+
+  .section-label {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 0.8rem; margin-top: 1.4rem;
+    padding-top: 1.2rem; border-top: 1px solid var(--border);
+  }
+  .section-label:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .field { display: grid; gap: 0.4rem; }
+  .field.full { grid-column: 1 / -1; }
+
+  label { font-size: 0.86rem; font-weight: 600; color: var(--text); }
+  .optional { font-weight: 400; color: var(--text-muted); }
+
+  input, select, textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--text);
+    font-size: 0.9rem; padding: 0.65rem 0.8rem;
+    font-family: 'Inter', sans-serif; outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); }
+  textarea { min-height: 90px; resize: vertical; }
+
+  .days-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
+    border: 1.5px solid var(--border); border-radius: 20px;
+    background: var(--surface-soft); color: var(--text-muted);
+    padding: 0.35rem 0.7rem; font-size: 0.82rem; font-weight: 600;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip.active { border-color: var(--green); background: var(--green); color: #fff; }
+
+  .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+  .actions { margin-top: 1.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .btn-primary {
+    width: 100%; padding: 0.85rem; border: none; border-radius: 12px;
+    background: var(--green); color: #fff;
+    font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--green-dark); }
+
+  .btn-secondary {
+    width: 100%; padding: 0.65rem; border: 1.5px solid var(--border);
+    border-radius: 12px; background: #fff; color: var(--text-muted);
+    font-family: 'Inter', sans-serif; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; text-align: center; text-decoration: none;
+    display: block; transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .save-message {
+    display: none; margin-top: 0.85rem; padding: 0.65rem 0.8rem;
+    border-radius: 10px; border: 1px solid #b9dec9;
+    background: #eef8f2; color: #1f5e3d;
+    font-size: 0.84rem; font-weight: 600; text-align: center;
+  }
+  .save-message.error { border-color: #e2b6b6; background: #fcecec; color: #8e3a3a; }
+  .save-message.show { display: block; }
+
+  @media (max-width: 600px) {
+    body { padding: 1rem 0.75rem 1.5rem; }
+    .card { padding: 1.25rem; }
+    .form-grid, .two-cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <div class="brand">
+    <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+      <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+      <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+      <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+      <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+    </svg>
+    AutoService
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <p class="step-label">Configuración inicial</p>
+      <h1>Registrá tu taller</h1>
+      <p class="subtitle">Completá los datos de tu taller para empezar a recibir reservas.</p>
+    </div>
+
+    <form id="registro-form">
+
+      <p class="section-label">Información del taller</p>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="nombre">Nombre del taller</label>
+          <input id="nombre" type="text" placeholder="Ej: Taller El Gaucho">
+        </div>
+        <div class="field">
+          <label for="ubicacion">Ubicación</label>
+          <input id="ubicacion" type="text" placeholder="Ej: Pocitos, Montevideo">
+        </div>
+        <div class="field">
+          <label for="telefono">Teléfono <span class="optional">(opcional)</span></label>
+          <input id="telefono" type="tel" placeholder="Ej: 2710 1234">
+        </div>
+        <div class="field full">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" placeholder="Contá brevemente qué servicios ofrecés y tu especialidad…"></textarea>
+        </div>
+      </div>
+
+      <p class="section-label">Horario de atención</p>
+      <div class="two-cols" style="margin-bottom:0.9rem;">
+        <div class="field">
+          <label for="apertura">Apertura</label>
+          <input id="apertura" type="time" value="08:00">
+        </div>
+        <div class="field">
+          <label for="cierre">Cierre</label>
+          <input id="cierre" type="time" value="18:00">
+        </div>
+      </div>
+      <div class="field">
+        <label>Días de atención</label>
+        <div class="days-wrap" id="days-grid">
+          <button type="button" class="chip active">Lun</button>
+          <button type="button" class="chip active">Mar</button>
+          <button type="button" class="chip active">Mie</button>
+          <button type="button" class="chip active">Jue</button>
+          <button type="button" class="chip active">Vie</button>
+          <button type="button" class="chip">Sab</button>
+          <button type="button" class="chip">Dom</button>
+        </div>
+      </div>
+
+      <p class="section-label">Tipo de servicios</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="categoria">Categoría principal</label>
+          <select id="categoria">
+            <option value="">Seleccioná</option>
+            <option>Mecánica general</option>
+            <option>Gomería</option>
+            <option>Chapería y pintura</option>
+            <option>Electricidad</option>
+            <option>Diagnóstico</option>
+            <option>Aire acondicionado</option>
+            <option>Múltiples categorías</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="capacidad">Turnos por día <span class="optional">(aprox.)</span></label>
+          <select id="capacidad">
+            <option value="1-3">1 a 3</option>
+            <option value="4-6" selected>4 a 6</option>
+            <option value="7-10">7 a 10</option>
+            <option value="10+">Más de 10</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" type="submit">Crear taller y continuar →</button>
+        <a class="btn-secondary" href="./autoservice.html">Cancelar y volver al inicio</a>
+      </div>
+      <div id="save-message" class="save-message" role="status" aria-live="polite"></div>
+
+    </form>
+  </div>
+
+</main>
+
+<script>
+  document.querySelectorAll('#days-grid .chip').forEach(function(btn) {
+    btn.addEventListener('click', function() { btn.classList.toggle('active'); });
+  });
+
+  function showMsg(msg, isError) {
+    var el = document.getElementById('save-message');
+    el.textContent = msg;
+    el.className = 'save-message show' + (isError ? ' error' : '');
+  }
+
+  document.getElementById('registro-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    var nombre     = document.getElementById('nombre').value.trim();
+    var ubicacion  = document.getElementById('ubicacion').value.trim();
+    var descripcion = document.getElementById('descripcion').value.trim();
+    var apertura   = document.getElementById('apertura').value;
+    var cierre     = document.getElementById('cierre').value;
+    var categoria  = document.getElementById('categoria').value;
+
+    if (!nombre || !ubicacion || !descripcion || !categoria) {
+      showMsg('Completá nombre, ubicación, descripción y categoría para continuar.', true);
+      return;
+    }
+
+    var dias = Array.from(document.querySelectorAll('#days-grid .chip.active')).map(function(b) { return b.textContent.trim(); });
+    if (dias.length === 0) {
+      showMsg('Seleccioná al menos un día de atención.', true);
+      return;
+    }
+
+    var perfil = {
+      nombre: nombre,
+      ubicacion: ubicacion,
+      telefono: document.getElementById('telefono').value.trim(),
+      descripcion: descripcion,
+      apertura: apertura,
+      cierre: cierre,
+      dias: dias,
+      categoria: categoria,
+      capacidad: document.getElementById('capacidad').value,
+      serviceOficial: false,
+      marcas: []
+    };
+
+    localStorage.setItem('autoserviceTallerProfile', JSON.stringify(perfil));
+    localStorage.setItem('autoservice_user_name', nombre);
+    localStorage.setItem('autoservice_user_role', 'taller');
+
+    showMsg('Taller registrado. Ingresando al panel...', false);
+    setTimeout(function() { window.location.href = './taller.html'; }, 700);
+  });
+</script>
+</body>
+</html>

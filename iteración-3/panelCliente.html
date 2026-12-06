@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Panel del cliente</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 940px; margin: 0 auto; }
+
+  /* NAV */
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  /* TOPBAR */
+  .topbar { margin-bottom: 1rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.35rem; }
+
+  /* DASHBOARD GRID */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .dash-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  /* CARD HEADER */
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .card-icon {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .card-badge {
+    margin-left: auto;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .card-badge.empty {
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* CARD BODY */
+  .card-body { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .preview-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.7rem 0.8rem;
+  }
+  .preview-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.2rem;
+  }
+  .preview-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .preview-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+  .empty-msg {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 0.5rem 0;
+  }
+
+  @media (max-width: 720px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .dashboard { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 480px) and (max-width: 720px) {
+    .dashboard { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal del cliente">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./panelCliente.html">Inicio</a>
+    <a class="quick-link" href="./editarPerfilCliente.html">Editar perfil</a>
+    <a class="quick-link" href="./buscarServicios.html">Buscar servicios</a>
+    <a class="quick-link" href="./misReservas.html">Mis reservas</a>
+    <a class="quick-link" href="./notificacionesUsuario.html">Notificaciones</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div class="page-title-row">
+      <div class="title-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <h1 id="welcome-title">Panel del cliente</h1>
+    </div>
+    <p class="subtitle">Buscá talleres, gestioná tus reservas y revisá tus notificaciones.</p>
+  </div>
+
+  <div class="dashboard">
+
+    <!-- BUSCAR SERVICIOS -->
+    <div class="dash-card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+        <span class="card-title">Buscar servicios</span>
+      </div>
+      <div class="card-body">
+        <div class="preview-item">
+          <div class="preview-label">Talleres disponibles</div>
+          <div class="preview-value">5 talleres cerca de vos</div>
+          <div class="preview-sub">Mecánica · Gomería · Chapería · Electricidad</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MIS RESERVAS -->
+    <div class="dash-card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <span class="card-title">Mis reservas</span>
+        <span class="card-badge" id="reservas-badge">—</span>
+      </div>
+      <div class="card-body" id="reservas-preview">
+        <p class="empty-msg">Cargando reservas…</p>
+      </div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div class="dash-card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </div>
+        <span class="card-title">Notificaciones</span>
+        <span class="card-badge" id="notif-badge">—</span>
+      </div>
+      <div class="card-body" id="notif-preview">
+        <p class="empty-msg">Cargando avisos…</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  var USER_RESERVATIONS_KEY = 'autoserviceUserReservations';
+  var USER_SCHEDULE_NOTIFICATIONS_KEY = 'autoserviceUserScheduleNotifications';
+
+  function readJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '-';
+    var p = iso.split('-');
+    if (p.length !== 3) return iso;
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  // Bienvenida con nombre
+  var userName = (localStorage.getItem('autoservice_user_name') || '').trim();
+  if (userName) {
+    document.getElementById('welcome-title').textContent = 'Hola, ' + userName;
+  }
+
+  // Reservas
+  (function cargarReservas() {
+    var todas = readJson(USER_RESERVATIONS_KEY, []);
+    if (!Array.isArray(todas)) todas = [];
+    var currentUser = userName.toLowerCase();
+    var mias = currentUser
+      ? todas.filter(function(r) { return (r.user || '').trim().toLowerCase() === currentUser; })
+      : todas;
+    var activas = mias.filter(function(r) { return r.status !== 'cancelada'; });
+
+    var badge = document.getElementById('reservas-badge');
+    var preview = document.getElementById('reservas-preview');
+
+    if (activas.length === 0) {
+      badge.textContent = 'Sin reservas';
+      badge.classList.add('empty');
+      preview.innerHTML = '<p class="empty-msg">No tenés reservas activas por el momento.</p>';
+      return;
+    }
+
+    badge.textContent = activas.length + (activas.length === 1 ? ' activa' : ' activas');
+
+    var proxima = activas[activas.length - 1];
+    var html = '<div class="preview-item">'
+      + '<div class="preview-label">Próxima reserva</div>'
+      + '<div class="preview-value">' + (proxima.service || '-') + '</div>'
+      + '<div class="preview-sub">' + (proxima.workshop || '-') + ' · ' + formatDate(proxima.dateISO) + ' · ' + (proxima.time || '-') + ' h</div>'
+      + '</div>';
+
+    if (activas.length > 1) {
+      html += '<p style="font-size:0.78rem;color:var(--text-muted);">+ ' + (activas.length - 1) + ' reserva' + (activas.length - 1 > 1 ? 's' : '') + ' más.</p>';
+    }
+    preview.innerHTML = html;
+  })();
+
+  // Notificaciones
+  (function cargarNotificaciones() {
+    var notifs = readJson(USER_SCHEDULE_NOTIFICATIONS_KEY, []);
+    if (!Array.isArray(notifs)) notifs = [];
+    var currentUser = userName.toLowerCase();
+    var mias = currentUser
+      ? notifs.filter(function(n) { return (n.recipientName || '').trim().toLowerCase() === currentUser; })
+      : notifs;
+
+    var badge = document.getElementById('notif-badge');
+    var preview = document.getElementById('notif-preview');
+
+    var demoNotifs = [
+      { title: 'Cambio de horario', workshop: 'AutoFix Cordón', service: 'Cambio de aceite', time: '12:15' },
+      { title: 'Cancelación del taller', workshop: 'Taller El Gaucho', service: 'Diagnóstico computarizado' }
+    ];
+
+    var fuente = mias.length > 0 ? mias.slice().reverse() : demoNotifs;
+
+    badge.textContent = fuente.length + (fuente.length === 1 ? ' aviso' : ' avisos');
+
+    var ultima = fuente[0];
+    var html = '<div class="preview-item">'
+      + '<div class="preview-label">Último aviso</div>'
+      + '<div class="preview-value">' + (ultima.title || 'Aviso del taller') + '</div>'
+      + '<div class="preview-sub">' + (ultima.workshop || '-') + ' · ' + (ultima.service || '-') + '</div>'
+      + '</div>';
+
+    if (fuente.length > 1) {
+      html += '<p style="font-size:0.78rem;color:var(--text-muted);">+ ' + (fuente.length - 1) + ' aviso' + (fuente.length - 1 > 1 ? 's' : '') + ' más.</p>';
+    }
+    preview.innerHTML = html;
+  })();
+</script>
+</body>
+</html>

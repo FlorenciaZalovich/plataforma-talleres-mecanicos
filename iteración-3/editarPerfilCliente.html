@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Editar perfil</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 2rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 960px; margin: 0 auto; }
+
+  .quick-nav {
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    margin-bottom: 1rem; padding: 0.75rem;
+    border: 1px solid rgba(216,221,229,0.95);
+    border-radius: 16px; background: rgba(255,255,255,0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.48rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 800; color: var(--green);
+    padding-right: 0.8rem; border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem; letter-spacing: -0.01em; flex-shrink: 0;
+  }
+
+  .topbar { margin-bottom: 1rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem; }
+
+  .container {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+  }
+
+  .section-label {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 0.85rem; margin-top: 1.35rem;
+    padding-top: 1.2rem; border-top: 1px solid var(--border);
+  }
+  .section-label:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field { display: grid; gap: 0.45rem; }
+  .field.full { grid-column: 1 / -1; }
+
+  label { color: var(--text); font-size: 0.88rem; font-weight: 600; }
+  .optional { font-weight: 400; color: var(--text-muted); }
+
+  input, select, textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--text);
+    font-size: 0.9rem; padding: 0.65rem 0.8rem;
+    font-family: 'Inter', sans-serif; outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); }
+  textarea { min-height: 80px; resize: vertical; }
+
+  .vehicle-card {
+    background: var(--surface-soft); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 1rem; grid-column: 1 / -1;
+  }
+  .vehicle-title {
+    font-size: 0.88rem; font-weight: 700; color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  .vehicle-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .actions {
+    display: flex; justify-content: flex-end; gap: 0.55rem;
+    margin-top: 1.5rem;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 10px; border: 1.5px solid var(--border);
+    background: #fff; color: var(--text-muted);
+    text-decoration: none; padding: 0.65rem 1.2rem;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn.primary {
+    border-color: var(--green); background: var(--green); color: #fff;
+  }
+  .btn.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+
+  .save-message {
+    display: none; margin-top: 1rem; padding: 0.7rem 0.85rem;
+    border-radius: 10px; border: 1px solid #b9dec9;
+    background: #eef8f2; color: #1f5e3d;
+    font-size: 0.84rem; font-weight: 600; text-align: center;
+  }
+  .save-message.error { border-color: #e2b6b6; background: #fcecec; color: #8e3a3a; }
+  .save-message.show { display: block; }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .form-grid, .vehicle-grid { grid-template-columns: 1fr; }
+    .actions { flex-direction: column; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal del cliente">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./panelCliente.html">Inicio</a>
+    <a class="quick-link" href="./editarPerfilCliente.html">Editar perfil</a>
+    <a class="quick-link" href="./buscarServicios.html">Buscar servicios</a>
+    <a class="quick-link" href="./misReservas.html">Mis reservas</a>
+    <a class="quick-link" href="./notificacionesUsuario.html">Notificaciones</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div class="page-title-row">
+      <div class="title-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </div>
+      <h1>Editar perfil</h1>
+    </div>
+    <p class="subtitle">Actualizá tus datos personales y la información de tu vehículo.</p>
+  </div>
+
+  <section class="container">
+    <form id="perfil-form">
+
+      <p class="section-label">Datos personales</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="nombre">Nombre completo</label>
+          <input id="nombre" type="text" placeholder="Ej: Juan Pérez">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="tu@email.com">
+        </div>
+        <div class="field">
+          <label for="telefono">Teléfono <span class="optional">(opcional)</span></label>
+          <input id="telefono" type="tel" placeholder="Ej: 099 123 456">
+        </div>
+        <div class="field">
+          <label for="zona">Zona / Barrio</label>
+          <input id="zona" type="text" placeholder="Ej: Pocitos, Montevideo">
+        </div>
+      </div>
+
+      <p class="section-label">Vehículo principal</p>
+      <div class="form-grid">
+        <div class="vehicle-card">
+          <div class="vehicle-grid">
+            <div class="field">
+              <label for="marca">Marca</label>
+              <select id="marca">
+                <option value="">Seleccioná</option>
+                <option>Volkswagen</option>
+                <option>Toyota</option>
+                <option>Ford</option>
+                <option>Chevrolet</option>
+                <option>Nissan</option>
+                <option>Honda</option>
+                <option>Fiat</option>
+                <option>Peugeot</option>
+                <option>Renault</option>
+                <option>Hyundai</option>
+                <option>Kia</option>
+                <option>Otra</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="modelo">Modelo</label>
+              <input id="modelo" type="text" placeholder="Ej: Gol, Corolla, Ka">
+            </div>
+            <div class="field">
+              <label for="anio">Año</label>
+              <input id="anio" type="number" min="1970" max="2026" placeholder="Ej: 2019">
+            </div>
+            <div class="field">
+              <label for="patente">Patente <span class="optional">(opcional)</span></label>
+              <input id="patente" type="text" placeholder="Ej: ABC 1234">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="./panelCliente.html">Cancelar</a>
+        <button class="btn primary" type="submit">Guardar cambios</button>
+      </div>
+      <div id="save-message" class="save-message" role="status" aria-live="polite"></div>
+
+    </form>
+  </section>
+
+</main>
+
+<script>
+  var PROFILE_KEY = 'autoservice_user_profile';
+
+  function cargarPerfil() {
+    try {
+      var raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return;
+      var p = JSON.parse(raw);
+      if (p.nombre)   document.getElementById('nombre').value   = p.nombre;
+      if (p.email)    document.getElementById('email').value    = p.email;
+      if (p.telefono) document.getElementById('telefono').value = p.telefono;
+      if (p.zona)     document.getElementById('zona').value     = p.zona;
+      if (p.marca)    document.getElementById('marca').value    = p.marca;
+      if (p.modelo)   document.getElementById('modelo').value   = p.modelo;
+      if (p.anio)     document.getElementById('anio').value     = p.anio;
+      if (p.patente)  document.getElementById('patente').value  = p.patente;
+    } catch(e) {}
+  }
+
+  function showMsg(msg, isError) {
+    var el = document.getElementById('save-message');
+    el.textContent = msg;
+    el.className = 'save-message show' + (isError ? ' error' : '');
+  }
+
+  document.getElementById('perfil-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var nombre = document.getElementById('nombre').value.trim();
+    var email  = document.getElementById('email').value.trim();
+    var zona   = document.getElementById('zona').value.trim();
+
+    if (!nombre || !email || !zona) {
+      showMsg('Completá nombre, email y zona antes de guardar.', true);
+      return;
+    }
+
+    var perfil = {
+      nombre:   nombre,
+      email:    email,
+      telefono: document.getElementById('telefono').value.trim(),
+      zona:     zona,
+      marca:    document.getElementById('marca').value,
+      modelo:   document.getElementById('modelo').value.trim(),
+      anio:     document.getElementById('anio').value,
+      patente:  document.getElementById('patente').value.trim()
+    };
+
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(perfil));
+    if (perfil.nombre) localStorage.setItem('autoservice_user_name', perfil.nombre);
+
+    showMsg('Cambios guardados. Volviendo al panel...', false);
+    setTimeout(function() { window.location.href = './panelCliente.html'; }, 700);
+  });
+
+  cargarPerfil();
+</script>
+</body>
+</html>

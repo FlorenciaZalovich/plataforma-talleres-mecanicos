@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService – Mi taller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 2rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 960px; margin: 0 auto; }
+
+  .quick-nav {
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    margin-bottom: 1rem; padding: 0.75rem;
+    border: 1px solid rgba(216,221,229,0.95);
+    border-radius: 16px; background: rgba(255,255,255,0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.48rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 800; color: var(--green);
+    padding-right: 0.8rem; border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem; letter-spacing: -0.01em; flex-shrink: 0;
+  }
+
+  .topbar { margin-bottom: 1rem; }
+  .page-title-row { display: flex; align-items: center; gap: 0.6rem; }
+  .title-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); flex-shrink: 0;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.35rem; }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 1.5rem;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 2.5rem 1rem;
+  }
+  .empty-icon {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: var(--green-soft); color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+  }
+  .empty-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .empty-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+
+  /* PROFILE VIEW */
+  .profile-header {
+    display: flex; align-items: center; gap: 1rem;
+    padding-bottom: 1.2rem; border-bottom: 1px solid var(--border);
+    margin-bottom: 1.2rem;
+  }
+  .profile-avatar {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: var(--green); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: 800; flex-shrink: 0;
+  }
+  .profile-name { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+  .profile-location { font-size: 0.86rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+  .profile-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-bottom: 1.2rem;
+  }
+  .profile-field { }
+  .field-label {
+    font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem;
+  }
+  .field-value { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .field-value.muted { color: var(--text-muted); font-weight: 400; }
+
+  .profile-field.full { grid-column: 1 / -1; }
+
+  .chips-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 0.22rem 0.6rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700;
+    background: var(--green-soft); color: var(--green-dark);
+    border: 1px solid #c3e6d5;
+  }
+
+  .profile-actions {
+    display: flex; gap: 0.65rem; padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    border-radius: 10px; padding: 0.6rem 1.1rem;
+    font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    font-family: 'Inter', sans-serif; text-decoration: none;
+    border: 1.5px solid var(--border); background: #fff; color: var(--accent);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); background: #f5f7fa; }
+  .btn.primary { border-color: var(--green); background: var(--green); color: #fff; }
+  .btn.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .profile-grid { grid-template-columns: 1fr; }
+    .profile-actions { flex-direction: column; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal del taller">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./taller.html">Inicio</a>
+    <a class="quick-link" href="./miTaller.html">Mi taller</a>
+    <a class="quick-link" href="./serviciosPublicados.html">Servicios</a>
+    <a class="quick-link" href="./agendaDiaria.html">Agenda</a>
+    <a class="quick-link" href="./notificacionesTaller.html">Notificaciones</a>
+    <a class="quick-link" href="./evaluarUsuarios.html">Evaluaciones</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div class="page-title-row">
+      <div class="title-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <h1>Mi taller</h1>
+    </div>
+    <p class="subtitle">Información pública de tu taller y acceso a edición.</p>
+  </div>
+
+  <section class="card" id="main-card">
+    <p style="color:var(--text-muted);font-size:0.88rem;">Cargando…</p>
+  </section>
+
+</main>
+
+<script>
+  var PROFILE_KEY = 'autoserviceTallerProfile';
+
+  function initials(nombre) {
+    var parts = (nombre || '').trim().split(' ');
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (nombre || '?').slice(0, 2).toUpperCase();
+  }
+
+  function render() {
+    var card = document.getElementById('main-card');
+    var raw;
+    try { raw = localStorage.getItem(PROFILE_KEY); } catch(e) {}
+
+    if (!raw) {
+      card.innerHTML =
+        '<div class="empty-state">'
+        + '<div class="empty-icon">'
+        + '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+        + '</div>'
+        + '<div class="empty-title">Todavía no configuraste tu taller</div>'
+        + '<p class="empty-sub">Completá los datos para aparecer en los resultados de búsqueda y empezar a recibir reservas.</p>'
+        + '<a class="btn primary" href="./registroTaller.html">Crear perfil del taller</a>'
+        + '</div>';
+      return;
+    }
+
+    var p;
+    try { p = JSON.parse(raw); } catch(e) { p = {}; }
+
+    var nombre    = p.nombre    || 'Taller sin nombre';
+    var ubicacion = p.ubicacion || '—';
+    var apertura  = p.apertura  || '—';
+    var cierre    = p.cierre    || '—';
+    var dias      = Array.isArray(p.dias) && p.dias.length ? p.dias : [];
+    var desc      = p.descripcion || '—';
+    var servOfic  = p.serviceOficial;
+    var marcas    = Array.isArray(p.marcas) ? p.marcas : [];
+
+    var diasHtml = dias.length
+      ? dias.map(function(d) { return '<span class="chip">' + d + '</span>'; }).join('')
+      : '<span style="font-size:0.88rem;color:var(--text-muted);">No definidos</span>';
+
+    var marcasHtml = marcas.length
+      ? marcas.map(function(m) { return '<span class="chip">' + m + '</span>'; }).join('')
+      : '<span style="font-size:0.88rem;color:var(--text-muted);">Ninguna</span>';
+
+    card.innerHTML =
+      '<div class="profile-header">'
+      + '<div class="profile-avatar">' + initials(nombre) + '</div>'
+      + '<div>'
+      + '<div class="profile-name">' + nombre + '</div>'
+      + '<div class="profile-location">' + ubicacion + '</div>'
+      + '</div>'
+      + '</div>'
+
+      + '<div class="profile-grid">'
+      + '<div class="profile-field full"><div class="field-label">Horario</div><div class="field-value">' + apertura + ' – ' + cierre + '</div></div>'
+      + '<div class="profile-field full"><div class="field-label">Días de atención</div><div class="chips-row">' + diasHtml + '</div></div>'
+      + (servOfic
+          ? '<div class="profile-field full"><div class="field-label">Marcas con service oficial</div><div class="chips-row">' + marcasHtml + '</div></div>'
+          : '')
+      + '<div class="profile-field full"><div class="field-label">Descripción</div><div class="field-value muted">' + desc + '</div></div>'
+      + '</div>'
+
+      + '<div class="profile-actions">'
+      + '<a class="btn primary" href="./editarPerfilTaller.html">'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'
+      + 'Editar perfil'
+      + '</a>'
+      + '</div>';
+  }
+
+  render();
+</script>
+</body>
+</html>

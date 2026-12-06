@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Notificaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --amber: #9a6700;
+    --amber-soft: #fff8e1;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 940px; margin: 0 auto; }
+
+  /* NAV */
+  .quick-nav {
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    margin-bottom: 1rem; padding: 0.75rem;
+    border: 1px solid rgba(216,221,229,0.95);
+    border-radius: 16px; background: rgba(255,255,255,0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.48rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 800; color: var(--green);
+    padding-right: 0.8rem; border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem; letter-spacing: -0.01em; flex-shrink: 0;
+  }
+
+  /* TOPBAR */
+  .topbar { margin-bottom: 1rem; }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem; }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 1.2rem;
+  }
+
+  .list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+  /* RECORDATORIO */
+  .notif-item.reminder {
+    background: #fffdf0;
+    border-color: #e8d9a0;
+  }
+  .notif-item.reminder::before { background: linear-gradient(180deg, var(--amber) 0%, #d4a017 100%); }
+  .notif-item.reminder .notif-icon { background: var(--amber-soft); color: var(--amber); }
+  .notif-badge.reminder { background: var(--amber-soft); color: var(--amber); }
+
+  /* NOTIFICATION ITEM */
+  .notif-item {
+    position: relative;
+    display: flex;
+    gap: 0.85rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem 1rem 1rem 1.15rem;
+    overflow: hidden;
+  }
+
+  .notif-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 4px; border-radius: 999px;
+  }
+
+  .notif-item.cancel::before  { background: linear-gradient(180deg, var(--red) 0%, #c77777 100%); }
+  .notif-item.modify::before  { background: linear-gradient(180deg, var(--amber) 0%, #d4a017 100%); }
+  .notif-item.cancel { background: #fff9f9; border-color: #e5c9c9; }
+  .notif-item.modify { background: #fffdf0; border-color: #e8d9a0; }
+
+  /* ICON COL */
+  .notif-icon {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .notif-item.cancel .notif-icon { background: var(--red-soft); color: var(--red); }
+  .notif-item.modify .notif-icon { background: var(--amber-soft); color: var(--amber); }
+
+  /* CONTENT */
+  .notif-content { flex: 1; min-width: 0; }
+
+  .notif-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .notif-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .notif-badge {
+    display: inline-flex; align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .notif-badge.cancel { background: var(--red-soft); color: var(--red); }
+  .notif-badge.modify { background: var(--amber-soft); color: var(--amber); }
+
+  .notif-service {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .notif-detail-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .notif-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.79rem;
+    color: var(--text-muted);
+    background: rgba(0,0,0,0.04);
+    border-radius: 8px;
+    padding: 0.25rem 0.6rem;
+    font-weight: 500;
+  }
+
+  .notif-time-change {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    margin-bottom: 0.55rem;
+  }
+  .notif-time-old {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    font-weight: 500;
+  }
+  .notif-arrow { color: var(--text-muted); }
+  .notif-time-new { color: var(--amber); font-weight: 700; }
+
+  .notif-reason {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    padding: 0.45rem 0.65rem;
+    background: rgba(0,0,0,0.03);
+    border-radius: 8px;
+    border-left: 3px solid var(--border);
+    margin-bottom: 0.4rem;
+  }
+  .notif-item.cancel .notif-reason { border-left-color: #e5c9c9; }
+  .notif-item.modify .notif-reason { border-left-color: #e8d9a0; }
+
+  .notif-sent {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    opacity: 0.8;
+  }
+
+  /* EMPTY */
+  .empty {
+    border: 1px dashed var(--border); border-radius: 14px;
+    padding: 1.5rem; background: #fafcff;
+    color: var(--text-muted); font-size: 0.86rem; text-align: center;
+  }
+
+  @media (max-width: 760px) { body { padding: 1rem 0.75rem 1.4rem; } }
+  @media (max-width: 480px) { .notif-detail-row { flex-direction: column; gap: 0.3rem; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal del cliente">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./panelCliente.html">Inicio</a>
+    <a class="quick-link" href="./editarPerfilCliente.html">Editar perfil</a>
+    <a class="quick-link" href="./buscarServicios.html">Buscar servicios</a>
+    <a class="quick-link" href="./misReservas.html">Mis reservas</a>
+    <a class="quick-link" href="./notificacionesUsuario.html">Notificaciones</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div>
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+        <div style="width:32px;height:32px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h1>Notificaciones</h1>
+      </div>
+      <p class="subtitle">Avisos del taller sobre cancelaciones y cambios de horario de tus reservas.</p>
+    </div>
+  </div>
+
+  <article class="notif-item reminder" style="margin-bottom:0.85rem;">
+    <div class="notif-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <div class="notif-content">
+      <div class="notif-head">
+        <div class="notif-title">Recordatorio de turno próximo</div>
+        <span class="notif-badge reminder">Recordatorio</span>
+      </div>
+      <div class="notif-service" id="rec-service">Taller El Gaucho · Cambio de aceite y filtro</div>
+      <div class="notif-detail-row">
+        <span class="notif-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="rec-fecha">20/06/2026</span>
+        </span>
+        <span class="notif-chip">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="rec-hora">10:00 h</span>
+        </span>
+      </div>
+      <div class="notif-reason">Recordá presentarte 5 minutos antes. Llevá los datos del vehículo si es necesario.</div>
+      <div class="notif-sent" id="rec-id">Reserva #A-2041</div>
+    </div>
+  </article>
+
+  <section class="card">
+    <div id="notifications-list" class="list">
+
+      <!-- Cancelación -->
+      <article class="notif-item cancel">
+        <div class="notif-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-head">
+            <div class="notif-title">Taller El Gaucho canceló tu reserva</div>
+            <span class="notif-badge cancel">Cancelación</span>
+          </div>
+          <div class="notif-service">Taller El Gaucho · Diagnóstico computarizado</div>
+          <div class="notif-detail-row">
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              20/06/2026
+            </span>
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              10:00 h
+            </span>
+          </div>
+          <div class="notif-reason">Falta de repuesto crítico para completar el servicio solicitado.</div>
+          <div class="notif-sent">Recibido a las 09:58 h · Reserva #A-2038</div>
+        </div>
+      </article>
+
+      <!-- Cambio de horario -->
+      <article class="notif-item modify">
+        <div class="notif-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-head">
+            <div class="notif-title">Cambio de horario en tu reserva</div>
+            <span class="notif-badge modify">Cambio de horario</span>
+          </div>
+          <div class="notif-service">AutoFix Cordón · Cambio de aceite</div>
+          <div class="notif-detail-row">
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              25/06/2026
+            </span>
+          </div>
+          <div class="notif-time-change">
+            <span class="notif-time-old">11:30 h</span>
+            <span class="notif-arrow">→</span>
+            <span class="notif-time-new">12:15 h</span>
+          </div>
+          <div class="notif-reason">Demora operativa por acumulación de turnos en la mañana.</div>
+          <div class="notif-sent">Recibido a las 10:22 h · Reserva #A-2031</div>
+        </div>
+      </article>
+
+      <!-- Segunda cancelación -->
+      <article class="notif-item cancel">
+        <div class="notif-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-head">
+            <div class="notif-title">Mecánica Integral canceló tu reserva</div>
+            <span class="notif-badge cancel">Cancelación</span>
+          </div>
+          <div class="notif-service">Mecánica Integral · Revisión de frenos</div>
+          <div class="notif-detail-row">
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              15/06/2026
+            </span>
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              14:30 h
+            </span>
+          </div>
+          <div class="notif-reason">El taller no podrá operar ese día por mantenimiento interno.</div>
+          <div class="notif-sent">Recibido a las 08:15 h · Reserva #A-2019</div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+  var USER_RESERVATIONS_KEY = 'autoserviceUserReservations';
+  var USER_SCHEDULE_NOTIFICATIONS_KEY = 'autoserviceUserScheduleNotifications';
+  var notifList = document.getElementById('notifications-list');
+  var currentUser = (localStorage.getItem('autoservice_user_name') || '').trim().toLowerCase();
+
+  var DEMO_NOTIFICATIONS = [
+    {
+      id: 'A-2038',
+      type: 'cancel',
+      title: 'Taller El Gaucho canceló tu reserva',
+      workshop: 'Taller El Gaucho',
+      service: 'Diagnóstico computarizado',
+      date: '2026-06-20',
+      time: '10:00',
+      reason: 'Falta de repuesto crítico para completar el servicio solicitado.',
+      sentAt: '09:58'
+    },
+    {
+      id: 'A-2031',
+      type: 'modify',
+      title: 'Cambio de horario en tu reserva',
+      workshop: 'AutoFix Cordón',
+      service: 'Cambio de aceite',
+      date: '2026-06-25',
+      previousTime: '11:30',
+      time: '12:15',
+      reason: 'Demora operativa por acumulación de turnos en la mañana.',
+      sentAt: '10:22'
+    },
+    {
+      id: 'A-2019',
+      type: 'cancel',
+      title: 'Mecánica Integral canceló tu reserva',
+      workshop: 'Mecánica Integral',
+      service: 'Revisión de frenos',
+      date: '2026-06-15',
+      time: '14:30',
+      reason: 'El taller no podrá operar ese día por mantenimiento interno.',
+      sentAt: '08:15'
+    }
+  ];
+
+  function formatDate(iso) {
+    if (!iso || iso.indexOf('-') === -1) return iso || '-';
+    var p = iso.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  function iconCancel() {
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+  }
+
+  function iconModify() {
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  }
+
+  function buildCard(item) {
+    var type = item.type === 'modify' ? 'modify' : 'cancel';
+    var badgeLabel = type === 'cancel' ? 'Cancelación' : 'Cambio de horario';
+    var icon = type === 'cancel' ? iconCancel() : iconModify();
+
+    var timeChangeHtml = '';
+    if (type === 'modify' && item.previousTime) {
+      timeChangeHtml =
+        '<div class="notif-time-change">'
+        + '<span class="notif-time-old">' + item.previousTime + ' h</span>'
+        + '<span class="notif-arrow">→</span>'
+        + '<span class="notif-time-new">' + (item.time || '-') + ' h</span>'
+        + '</div>';
+    }
+
+    var el = document.createElement('article');
+    el.className = 'notif-item ' + type;
+    el.innerHTML =
+      '<div class="notif-icon">' + icon + '</div>'
+      + '<div class="notif-content">'
+      +   '<div class="notif-head">'
+      +     '<div class="notif-title">' + (item.title || 'Aviso del taller') + '</div>'
+      +     '<span class="notif-badge ' + type + '">' + badgeLabel + '</span>'
+      +   '</div>'
+      +   '<div class="notif-service">' + (item.workshop || '-') + ' · ' + (item.service || '-') + '</div>'
+      +   '<div class="notif-detail-row">'
+      +     '<span class="notif-chip">'
+      +       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+      +       formatDate(item.date)
+      +     '</span>'
+      +     (type === 'cancel'
+              ? '<span class="notif-chip">'
+                  + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+                  + (item.time || '-') + ' h'
+                  + '</span>'
+              : '')
+      +   '</div>'
+      +   timeChangeHtml
+      +   '<div class="notif-reason">' + (item.reason || '-') + '</div>'
+      +   '<div class="notif-sent">Recibido a las ' + (item.sentAt || '-') + ' h · Reserva #' + (item.id || '-') + '</div>'
+      + '</div>';
+    return el;
+  }
+
+  function renderReal() {
+    var real = [];
+    try {
+      var raw = localStorage.getItem(USER_SCHEDULE_NOTIFICATIONS_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.length === 0) return;
+      real = currentUser
+        ? parsed.filter(function(n) {
+            return (n.recipientName || '').trim().toLowerCase() === currentUser;
+          })
+        : parsed;
+    } catch (e) { return; }
+
+    if (real.length === 0) return;
+
+    notifList.innerHTML = '';
+    real.slice().reverse().forEach(function(item) {
+      try { notifList.appendChild(buildCard(item)); } catch(e) {}
+    });
+  }
+
+  // Actualiza los datos del recordatorio con la reserva más próxima del localStorage
+  (function() {
+    var DEMO = [
+      { id: 'A-2041', workshop: 'Taller El Gaucho', service: 'Cambio de aceite y filtro', dateISO: '2026-06-20', time: '10:00', status: 'confirmada' },
+      { id: 'A-2038', workshop: 'Mecánica Integral', service: 'Diagnóstico computarizado',  dateISO: '2026-06-25', time: '14:30', status: 'confirmada' }
+    ];
+    var rows; try { var r = localStorage.getItem(USER_RESERVATIONS_KEY); rows = r ? JSON.parse(r) : null; } catch(e) {}
+    var lista = Array.isArray(rows) && rows.length ? rows : DEMO;
+    var activas = lista.filter(function(r) { return r.status !== 'cancelada'; });
+    if (!activas.length) activas = DEMO;
+    activas.sort(function(a, b) { return (a.dateISO + a.time).localeCompare(b.dateISO + b.time); });
+    var p = activas[0];
+    var parts = (p.dateISO || '').split('-');
+    var fecha = parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : p.dateISO;
+    var s = document.getElementById('rec-service'); if (s) s.textContent = p.workshop + ' · ' + p.service;
+    var f = document.getElementById('rec-fecha');   if (f) f.textContent = fecha;
+    var h = document.getElementById('rec-hora');    if (h) h.textContent = p.time + ' h';
+    var i = document.getElementById('rec-id');      if (i) i.textContent = 'Reserva #' + p.id;
+  })();
+
+  renderReal();
+
+  window.addEventListener('storage', function(e) {
+    if (e.key === USER_SCHEDULE_NOTIFICATIONS_KEY) renderReal();
+  });
+</script>
+</body>
+</html>

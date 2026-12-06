@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Mis reservas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --red-border: #e5c9c9;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 940px; margin: 0 auto; }
+
+  /* NAV */
+  .quick-nav {
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    margin-bottom: 1rem; padding: 0.75rem;
+    border: 1px solid rgba(216,221,229,0.95);
+    border-radius: 16px; background: rgba(255,255,255,0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.48rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 800; color: var(--green);
+    padding-right: 0.8rem; border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem; letter-spacing: -0.01em; flex-shrink: 0;
+  }
+
+  /* TOPBAR */
+  .topbar { margin-bottom: 1rem; }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem; }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 1.2rem;
+  }
+
+  /* LIST */
+  .list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+  /* TURNO ITEM */
+  .turno-item {
+    position: relative;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem 1rem 1rem 1.15rem;
+    overflow: hidden;
+  }
+
+  .turno-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 4px; border-radius: 999px;
+    background: linear-gradient(180deg, var(--green) 0%, #5fa87f 100%);
+  }
+
+  .turno-item.cancelada::before {
+    background: linear-gradient(180deg, var(--red) 0%, #c77777 100%);
+  }
+
+  .turno-item.cancelada {
+    background: #fff9f9;
+    border-color: var(--red-border);
+  }
+
+  /* TURNO MAIN ROW */
+  .turno-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .turno-service {
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+
+  .turno-meta {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+    line-height: 1.4;
+  }
+
+  .turno-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .tag {
+    display: inline-flex; align-items: center;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  }
+  .tag.confirmada { background: var(--green-soft); color: var(--green); }
+  .tag.cancelada  { background: var(--red-soft);   color: var(--red); }
+
+  .turno-price {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .turno-item.cancelada .turno-price { color: var(--text-muted); text-decoration: line-through; }
+
+  /* TURNO ID */
+  .turno-id {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.55rem;
+    font-weight: 500;
+  }
+
+  /* CANCEL INFO */
+  .cancel-info {
+    margin-top: 0.55rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--red-soft);
+    border: 1px solid var(--red-border);
+    border-radius: 10px;
+    font-size: 0.82rem;
+    color: #7a3a3a;
+    line-height: 1.45;
+  }
+
+  /* ACTIONS */
+  .turno-actions { margin-top: 0.75rem; }
+
+  .btn-cancel {
+    border: 1px solid var(--red-border);
+    background: #fff;
+    color: var(--red);
+    border-radius: 10px;
+    padding: 0.42rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-cancel:hover { background: var(--red-soft); border-color: #c88989; }
+
+  /* INLINE CANCEL PANEL */
+  .cancel-panel {
+    display: none;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+  }
+  .cancel-panel.open { display: block; }
+
+  .cancel-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .cancel-panel textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text);
+    resize: vertical;
+    min-height: 64px;
+    outline: none;
+    background: #fff;
+    transition: border-color 0.2s;
+    margin-bottom: 0.55rem;
+  }
+  .cancel-panel textarea:focus { border-color: var(--red); }
+  .cancel-panel textarea::placeholder { color: #9ca3af; }
+
+  .cancel-btns { display: flex; gap: 0.5rem; }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 0.42rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-confirm-cancel {
+    border: none;
+    background: var(--red);
+    color: #fff;
+    border-radius: 10px;
+    padding: 0.42rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-confirm-cancel:hover { background: #8e3333; }
+
+  /* EMPTY */
+  .empty {
+    border: 1px dashed var(--border);
+    border-radius: 14px; padding: 1.5rem;
+    background: #fafcff; color: var(--text-muted);
+    font-size: 0.86rem; text-align: center;
+  }
+
+  /* Disputa de evaluación recibida del taller */
+  .taller-eval-notice {
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.7rem;
+    background: #fffdf0;
+    border: 1px solid #e8d9a0;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    color: #7a6000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .btn-dispute-client {
+    border: 1px solid #d4a017; background: #fff; color: #9a6700;
+    border-radius: 8px; padding: 0.28rem 0.6rem;
+    font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    font-family: 'Inter', sans-serif; white-space: nowrap;
+  }
+  .btn-dispute-client:hover { background: #fffbea; }
+  .client-dispute-panel {
+    display: none; margin-top: 0.6rem; padding-top: 0.6rem;
+    border-top: 1px dashed #e8d9a0;
+  }
+  .client-dispute-panel.open { display: block; }
+  .client-dispute-panel textarea {
+    width: 100%; border: 1.5px solid #e8d9a0; border-radius: 10px;
+    padding: 0.55rem 0.7rem; font-family: 'Inter', sans-serif;
+    font-size: 0.83rem; color: var(--text); resize: vertical;
+    min-height: 56px; outline: none; background: #fff; margin-bottom: 0.5rem;
+  }
+  .client-dispute-panel textarea:focus { border-color: #d4a017; }
+  .client-dispute-panel textarea::placeholder { color: #9ca3af; }
+  .dispute-action-btns { display: flex; gap: 0.45rem; }
+  .btn-send-client-dispute {
+    border: none; background: #9a6700; color: #fff;
+    border-radius: 8px; padding: 0.35rem 0.75rem;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-cancel-client-dispute {
+    border: 1px solid var(--border); background: #fff; color: var(--text-muted);
+    border-radius: 8px; padding: 0.35rem 0.75rem;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .client-dispute-sent { font-size: 0.78rem; color: var(--green); font-weight: 600; margin-top: 0.35rem; }
+
+  .report-panel {
+    display: none; margin-top: 0.75rem; padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+  }
+  .report-panel.open { display: block; }
+  .report-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem; }
+  .report-panel select, .report-panel textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 0.55rem 0.7rem; font-family: 'Inter', sans-serif;
+    font-size: 0.84rem; color: var(--text); background: #fff;
+    margin-bottom: 0.5rem; outline: none; transition: border-color 0.2s;
+  }
+  .report-panel textarea { min-height: 60px; resize: vertical; }
+  .report-panel select:focus, .report-panel textarea:focus { border-color: var(--accent); }
+  .report-btns { display: flex; gap: 0.5rem; }
+  .btn-report-open {
+    border: 1px solid var(--border); background: #fff; color: var(--text-muted);
+    border-radius: 10px; padding: 0.42rem 0.75rem;
+    font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .btn-report-open:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-report-submit {
+    border: none; background: var(--accent); color: #fff;
+    border-radius: 10px; padding: 0.42rem 0.85rem;
+    font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .btn-report-cancel {
+    border: 1px solid var(--border); background: #fff; color: var(--text-muted);
+    border-radius: 10px; padding: 0.42rem 0.75rem;
+    font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .report-sent { font-size: 0.8rem; color: var(--green); font-weight: 600; margin-top: 0.4rem; display: none; }
+  .report-sent.show { display: block; }
+
+  @media (max-width: 760px) { body { padding: 1rem 0.75rem 1.4rem; } }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal del cliente">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./panelCliente.html">Inicio</a>
+    <a class="quick-link" href="./editarPerfilCliente.html">Editar perfil</a>
+    <a class="quick-link" href="./buscarServicios.html">Buscar servicios</a>
+    <a class="quick-link" href="./misReservas.html">Mis reservas</a>
+    <a class="quick-link" href="./notificacionesUsuario.html">Notificaciones</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div>
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+        <div style="width:32px;height:32px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <h1>Mis reservas</h1>
+      </div>
+      <p class="subtitle">Gestioná tus reservas y cancelá cuando sea necesario.</p>
+    </div>
+  </div>
+
+  <section class="card">
+    <div id="turnos-list" class="list"></div>
+  </section>
+
+</main>
+
+<script>
+  var USER_RESERVATIONS_KEY = 'autoserviceUserReservations';
+  var TALLER_NOTIFICATIONS_KEY = 'autoserviceTallerCancelNotifications';
+  var listEl = document.getElementById('turnos-list');
+  var currentUser = (localStorage.getItem('autoservice_user_name') || '').trim();
+
+  var DEMO_RESERVATIONS = [
+    {
+      id: 'A-2041',
+      user: '',
+      workshop: 'Taller El Gaucho',
+      service: 'Cambio de aceite y filtro',
+      dateISO: '2026-06-20',
+      dateLabel: 'Sábado 20 de junio de 2026',
+      time: '10:00',
+      price: 850,
+      status: 'confirmada'
+    },
+    {
+      id: 'A-2038',
+      user: '',
+      workshop: 'Mecánica Integral',
+      service: 'Diagnóstico computarizado',
+      dateISO: '2026-06-25',
+      dateLabel: 'Jueves 25 de junio de 2026',
+      time: '14:30',
+      price: 1500,
+      status: 'confirmada'
+    },
+    {
+      id: 'A-2031',
+      user: '',
+      workshop: 'Gomería Palermo',
+      service: 'Cambio de neumático',
+      dateISO: '2026-06-10',
+      dateLabel: 'Miércoles 10 de junio de 2026',
+      time: '09:00',
+      price: 600,
+      status: 'confirmada'
+    },
+    {
+      id: 'A-2019',
+      user: '',
+      workshop: 'AutoFix Cordón',
+      service: 'Revisión de frenos',
+      dateISO: '2026-05-28',
+      dateLabel: 'Jueves 28 de mayo de 2026',
+      time: '11:30',
+      price: 1200,
+      status: 'cancelada',
+      cancelReason: 'No pude asistir por compromisos laborales.',
+      canceledAt: '08:45'
+    }
+  ];
+
+  function readJson(key, fallback) {
+    try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }
+    catch (e) { return fallback; }
+  }
+
+  function writeJson(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+  function nowLabel() {
+    return new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function loadMyReservations() {
+    var rows = readJson(USER_RESERVATIONS_KEY, null);
+    if (!Array.isArray(rows) || rows.length === 0) return DEMO_RESERVATIONS.slice();
+    if (!currentUser) return rows;
+    return rows.filter(function(r) {
+      return (r.user || '').trim().toLowerCase() === currentUser.toLowerCase();
+    });
+  }
+
+  function saveMyReservations(rows) {
+    var all = readJson(USER_RESERVATIONS_KEY, []);
+    var others = all.filter(function(r) {
+      return (r.user || '').trim().toLowerCase() !== currentUser.toLowerCase();
+    });
+    writeJson(USER_RESERVATIONS_KEY, others.concat(rows));
+  }
+
+  function pushCancelNotification(reservation, reason) {
+    var rows = readJson(TALLER_NOTIFICATIONS_KEY, []);
+    rows.push({
+      id: reservation.id, user: reservation.user || currentUser,
+      workshop: reservation.workshop, service: reservation.service,
+      date: reservation.dateISO || '-', time: reservation.time,
+      reason: reason, title: 'Cancelación recibida',
+      type: 'received', sentAt: nowLabel()
+    });
+    writeJson(TALLER_NOTIFICATIONS_KEY, rows);
+  }
+
+  function cancelReservation(id, reason) {
+    var rows = loadMyReservations();
+    var isDemoMode = !readJson(USER_RESERVATIONS_KEY, null) || readJson(USER_RESERVATIONS_KEY, []).length === 0;
+
+    var reservation = rows.find(function(r) { return r.id === id; });
+    if (!reservation || reservation.status === 'cancelada') return;
+
+    reservation.status = 'cancelada';
+    reservation.cancelReason = reason;
+    reservation.canceledAt = nowLabel();
+
+    if (isDemoMode) {
+      // En modo demo guardamos las demo modificadas
+      writeJson(USER_RESERVATIONS_KEY, rows);
+    } else {
+      saveMyReservations(rows);
+    }
+
+    pushCancelNotification(reservation, reason);
+    render();
+  }
+
+  function toggleCancelPanel(id, open) {
+    var panel = document.querySelector('[data-panel="' + id + '"]');
+    if (panel) panel.classList.toggle('open', open);
+  }
+
+  function render() {
+    listEl.innerHTML = '';
+    var rows = loadMyReservations().slice().reverse();
+
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="empty">Todavía no tenés reservas registradas.</div>';
+      return;
+    }
+
+    // Demo: primera reserva activa muestra evaluación del taller
+    var primeraActivaMostrada = false;
+
+    rows.forEach(function(item) {
+      var isCanceled = item.status === 'cancelada';
+      var price = item.price ? '$' + Number(item.price).toLocaleString('es-UY') : '';
+
+      var article = document.createElement('article');
+      article.className = 'turno-item' + (isCanceled ? ' cancelada' : '');
+      article.dataset.id = item.id;
+
+      var cancelInfoHtml = isCanceled
+        ? '<div class="cancel-info"><strong>Motivo:</strong> ' + (item.cancelReason || '-') + ' · <strong>Cancelada a las:</strong> ' + (item.canceledAt || '-') + '</div>'
+        : '';
+
+      // Evaluación recibida del taller (se muestra en la primera reserva activa como demo)
+      var evalTallerHtml = '';
+      var isEvaluated = false;
+      if (!isCanceled && !primeraActivaMostrada) {
+        primeraActivaMostrada = true;
+        isEvaluated = true;
+        var eid = 'eval-' + item.id;
+        evalTallerHtml =
+          '<div class="taller-eval-notice">'
+          + '<span>⚠ El taller te evaluó: <strong>Puntualidad: En tiempo · Comportamiento: Correcto</strong></span>'
+          + '<button class="btn-dispute-client" onclick="abrirDisputaCliente(\'' + eid + '\')">Disputar</button>'
+          + '</div>'
+          + '<div class="client-dispute-panel" id="' + eid + '">'
+          + '<p style="font-size:0.8rem;font-weight:600;color:#7a6000;margin-bottom:0.4rem;">Explicá por qué no estás de acuerdo con la evaluación del taller</p>'
+          + '<textarea id="txt-' + eid + '" placeholder="Ej: Llegué 10 minutos antes del turno y me atendieron tarde, no al revés..."></textarea>'
+          + '<div class="dispute-action-btns">'
+          + '<button class="btn-cancel-client-dispute" onclick="cerrarDisputaCliente(\'' + eid + '\')">Cancelar</button>'
+          + '<button class="btn-send-client-dispute" onclick="enviarDisputaCliente(\'' + eid + '\', \'' + (item.workshop || 'Taller') + '\', \'' + (item.service || '-') + '\')">Enviar disputa</button>'
+          + '</div>'
+          + '<p class="client-dispute-sent is-hidden" id="sent-' + eid + '">✓ Disputa enviada. El administrador revisará ambas versiones.</p>'
+          + '</div>';
+      }
+
+      var rid = 'rpt-' + item.id;
+      var reportPanelHtml =
+          '<div class="report-panel" id="' + rid + '">'
+          + '<p class="report-label">Categoría del reporte</p>'
+          + '<select id="' + rid + '-cat">'
+          + '<option value="">Seleccioná una categoría</option>'
+          + '<option>Comportamiento inadecuado</option>'
+          + '<option>Precio cobrado diferente al publicado</option>'
+          + '<option>Servicio no realizado correctamente</option>'
+          + '<option>Cancelación unilateral sin aviso</option>'
+          + '<option>Otro</option>'
+          + '</select>'
+          + '<p class="report-label">Descripción</p>'
+          + '<textarea id="' + rid + '-det" placeholder="Describí lo que ocurrió…"></textarea>'
+          + '<div class="report-btns">'
+          + '<button class="btn-report-cancel" type="button" data-report-close="' + item.id + '">Cancelar</button>'
+          + '<button class="btn-report-submit" type="button" data-report-send="' + item.id + '" data-workshop="' + (item.workshop || '') + '" data-service="' + (item.service || '') + '">Enviar reporte</button>'
+          + '</div>'
+          + '<p class="report-sent" id="' + rid + '-ok">✓ Reporte enviado. El administrador revisará el caso.</p>'
+          + '</div>';
+
+      var actionsHtml = '';
+      if (!isCanceled) {
+        if (isEvaluated) {
+          actionsHtml =
+            '<div class="turno-actions">'
+            + '<button class="btn-report-open" type="button" data-report-open="' + item.id + '">Reportar taller</button>'
+            + reportPanelHtml
+            + '</div>';
+        } else {
+          actionsHtml =
+            '<div class="turno-actions">'
+            + '<button class="btn-cancel" type="button" data-open="' + item.id + '">Cancelar reserva</button>'
+            + '<button class="btn-report-open" type="button" data-report-open="' + item.id + '">Reportar taller</button>'
+            + '<div class="cancel-panel" data-panel="' + item.id + '">'
+            + '<p class="cancel-label">Motivo de cancelación (requerido)</p>'
+            + '<textarea placeholder="Ej: no puedo asistir ese día, surgió un imprevisto…"></textarea>'
+            + '<div class="cancel-btns">'
+            + '<button class="btn-ghost" type="button" data-close="' + item.id + '">Volver</button>'
+            + '<button class="btn-confirm-cancel" type="button" data-confirm="' + item.id + '">Confirmar cancelación</button>'
+            + '</div></div>'
+            + reportPanelHtml
+            + '</div>';
+        }
+      }
+
+      article.innerHTML =
+        '<div class="turno-id">Reserva #' + (item.id || '-') + '</div>'
+        + '<div class="turno-main">'
+        +   '<div>'
+        +     '<div class="turno-service">' + (item.service || '-') + '</div>'
+        +     '<div class="turno-meta">' + (item.workshop || '-') + ' · ' + (item.dateLabel || item.dateISO || '-') + ' · ' + (item.time || '-') + ' h</div>'
+        +   '</div>'
+        +   '<div class="turno-right">'
+        +     '<span class="tag ' + (isCanceled ? 'cancelada' : 'confirmada') + '">' + (isCanceled ? 'Cancelada' : 'Confirmada') + '</span>'
+        +     (price ? '<div class="turno-price">' + price + '</div>' : '')
+        +   '</div>'
+        + '</div>'
+        + cancelInfoHtml
+        + evalTallerHtml
+        + actionsHtml;
+
+      listEl.appendChild(article);
+    });
+  }
+
+  var REPORTS_KEY = 'autoserviceAdminCommunityReports';
+
+  function enviarReporteTaller(reservationId, workshop, service) {
+    var rid = 'rpt-' + reservationId;
+    var cat = document.getElementById(rid + '-cat');
+    var det = document.getElementById(rid + '-det');
+    if (!cat || !det) return;
+    if (!cat.value) { cat.style.borderColor = 'var(--red)'; cat.focus(); return; }
+    if (!det.value.trim()) { det.style.borderColor = 'var(--red)'; det.focus(); return; }
+
+    var reports = [];
+    try { reports = JSON.parse(localStorage.getItem(REPORTS_KEY) || '[]'); } catch(e) {}
+    reports.push({
+      id: 'rpt-c-' + Date.now(),
+      reporter: currentUser || 'Cliente',
+      reporterType: 'cliente',
+      reportedUser: workshop,
+      category: cat.value,
+      service: service,
+      detail: det.value.trim(),
+      evidence: '',
+      status: 'Pendiente',
+      resolution: null,
+      createdAtLabel: new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' })
+    });
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+
+    document.getElementById(rid + '-ok').classList.add('show');
+    cat.disabled = true; det.disabled = true;
+    var sendBtn = document.querySelector('[data-report-send="' + reservationId + '"]');
+    if (sendBtn) sendBtn.disabled = true;
+  }
+
+  listEl.addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+
+    var openId      = btn.dataset.open;
+    var closeId     = btn.dataset.close;
+    var confirmId   = btn.dataset.confirm;
+    var reportOpen  = btn.dataset.reportOpen;
+    var reportClose = btn.dataset.reportClose;
+    var reportSend  = btn.dataset.reportSend;
+
+    if (openId) { toggleCancelPanel(openId, true); return; }
+    if (closeId) { toggleCancelPanel(closeId, false); return; }
+    if (reportOpen) {
+      var rp = document.getElementById('rpt-' + reportOpen);
+      if (rp) rp.classList.toggle('open');
+      return;
+    }
+    if (reportClose) {
+      var rp2 = document.getElementById('rpt-' + reportClose);
+      if (rp2) rp2.classList.remove('open');
+      return;
+    }
+    if (reportSend) {
+      enviarReporteTaller(reportSend, btn.dataset.workshop, btn.dataset.service);
+      return;
+    }
+    if (confirmId) {
+      var panel = document.querySelector('[data-panel="' + confirmId + '"]');
+      var textarea = panel ? panel.querySelector('textarea') : null;
+      var reason = textarea ? textarea.value.trim() : '';
+      if (!reason) { textarea.focus(); textarea.style.borderColor = 'var(--red)'; return; }
+      cancelReservation(confirmId, reason);
+    }
+  });
+
+  render();
+
+  // Disputas de evaluaciones recibidas del taller
+  var DISPUTES_KEY = 'autoserviceAdminDisputes';
+  var currentUserName = currentUser || 'Usuario';
+
+  function abrirDisputaCliente(id) {
+    document.querySelectorAll('.client-dispute-panel').forEach(function(p) { p.classList.remove('open'); });
+    document.getElementById(id).classList.add('open');
+  }
+
+  function cerrarDisputaCliente(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function enviarDisputaCliente(id, workshop, service) {
+    var txt = (document.getElementById('txt-' + id).value || '').trim();
+    if (!txt) { document.getElementById('txt-' + id).focus(); return; }
+
+    var disputes = readJson(DISPUTES_KEY, []);
+    var yaExiste = disputes.some(function(d) { return d.id === 'dsp-cli-' + id; });
+    if (!yaExiste) {
+      disputes.push({
+        id: 'dsp-cli-' + id,
+        workshop: workshop,
+        user: currentUserName,
+        service: service,
+        userScore: 5,
+        userComment: txt,
+        workshopScore: 3,
+        workshopComment: 'Puntualidad: En tiempo. Comportamiento: Correcto. (evaluación original del taller)',
+        status: 'Pendiente',
+        resolved: false,
+        resolution: null
+      });
+      localStorage.setItem(DISPUTES_KEY, JSON.stringify(disputes));
+    }
+
+    document.getElementById(id).classList.remove('open');
+    var sentEl = document.getElementById('sent-' + id);
+    if (sentEl) sentEl.classList.remove('is-hidden');
+  }
+</script>
+</body>
+</html>

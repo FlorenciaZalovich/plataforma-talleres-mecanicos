@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Notificaciones del taller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --green-dark: #1a5c38;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --blue: #2d5f9a;
+    --blue-soft: #eaf2ff;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 960px; margin: 0 auto; }
+
+  /* NAV */
+  .quick-nav {
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    margin-bottom: 1rem; padding: 0.75rem;
+    border: 1px solid rgba(216,221,229,0.95);
+    border-radius: 16px; background: rgba(255,255,255,0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.48rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--accent); text-decoration: none;
+    font-size: 0.78rem; font-weight: 700;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quick-link:hover { border-color: var(--green); background: var(--green-soft); }
+  .nav-brand {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.88rem; font-weight: 800; color: var(--green);
+    padding-right: 0.8rem; border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem; letter-spacing: -0.01em; flex-shrink: 0;
+  }
+
+  /* TOPBAR */
+  .topbar { margin-bottom: 1rem; }
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem; }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 1.2rem;
+  }
+  .list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+  /* NOTIFICATION ITEM */
+  .notif-item {
+    position: relative;
+    display: flex;
+    gap: 0.85rem;
+    border-radius: 16px;
+    padding: 1rem 1rem 1rem 1.15rem;
+    overflow: hidden;
+  }
+
+  .notif-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 4px; border-radius: 999px;
+  }
+
+  /* Cancelación recibida (usuario canceló al taller) */
+  .notif-item.received {
+    background: #fff9f9;
+    border: 1px solid #e5c9c9;
+  }
+  .notif-item.received::before {
+    background: linear-gradient(180deg, var(--red) 0%, #c77777 100%);
+  }
+  .notif-item.received .notif-icon { background: var(--red-soft); color: var(--red); }
+  .notif-item.received .notif-badge { background: var(--red-soft); color: var(--red); }
+
+  /* Cancelación enviada (taller canceló al usuario) */
+  .notif-item.sent {
+    background: #f5f8ff;
+    border: 1px solid #c8d9ee;
+  }
+  .notif-item.sent::before {
+    background: linear-gradient(180deg, var(--blue) 0%, #5a8ac4 100%);
+  }
+  .notif-item.sent .notif-icon { background: var(--blue-soft); color: var(--blue); }
+  .notif-item.sent .notif-badge { background: var(--blue-soft); color: var(--blue); }
+
+  /* ICON */
+  .notif-icon {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 0.1rem;
+  }
+
+  /* CONTENT */
+  .notif-content { flex: 1; min-width: 0; }
+
+  .notif-head {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem;
+  }
+
+  .notif-title { font-size: 0.94rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+
+  .notif-badge {
+    display: inline-flex; align-items: center;
+    padding: 0.18rem 0.55rem; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+  }
+
+  .notif-service { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.55rem; }
+
+  .notif-detail-row {
+    display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-bottom: 0.55rem;
+  }
+
+  .notif-chip {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-size: 0.79rem; color: var(--text-muted);
+    background: rgba(0,0,0,0.04); border-radius: 8px;
+    padding: 0.25rem 0.6rem; font-weight: 500;
+  }
+
+  .notif-reason {
+    font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;
+    padding: 0.45rem 0.65rem; background: rgba(0,0,0,0.03);
+    border-radius: 8px; border-left: 3px solid var(--border); margin-bottom: 0.4rem;
+  }
+  .notif-item.received .notif-reason { border-left-color: #e5c9c9; }
+  .notif-item.sent .notif-reason { border-left-color: #c8d9ee; }
+
+  .notif-sent { font-size: 0.73rem; color: var(--text-muted); opacity: 0.8; }
+
+  .empty {
+    border: 1px dashed var(--border); border-radius: 14px;
+    padding: 1.5rem; background: #fafcff;
+    color: var(--text-muted); font-size: 0.86rem; text-align: center;
+  }
+
+  @media (max-width: 760px) { body { padding: 1rem 0.75rem 1.4rem; } }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <nav class="quick-nav" aria-label="Navegación principal del taller">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./taller.html">Inicio</a>
+    <a class="quick-link" href="./miTaller.html">Mi taller</a>
+    <a class="quick-link" href="./serviciosPublicados.html">Servicios</a>
+    <a class="quick-link" href="./agendaDiaria.html">Agenda</a>
+    <a class="quick-link" href="./notificacionesTaller.html">Notificaciones</a>
+    <a class="quick-link" href="./evaluarUsuarios.html">Evaluaciones</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div>
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+        <div style="width:32px;height:32px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h1>Notificaciones</h1>
+      </div>
+      <p class="subtitle">Cancelaciones y cambios de agenda enviados y recibidos.</p>
+    </div>
+  </div>
+
+  <section class="card">
+    <div id="notifications-list" class="list">
+
+      <!-- Cancelación recibida: usuario canceló -->
+      <article class="notif-item received">
+        <div class="notif-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-head">
+            <div class="notif-title">Valentina Fernandez canceló su reserva</div>
+            <span class="notif-badge received">Cancelación recibida</span>
+          </div>
+          <div class="notif-service">Servicio: Diagnóstico computarizado</div>
+          <div class="notif-detail-row">
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              12/06/2026
+            </span>
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              10:00 h
+            </span>
+          </div>
+          <div class="notif-reason">Cancelación solicitada por el usuario por compromisos laborales.</div>
+          <div class="notif-sent">Recibido a las 10:02 h · Reserva #A-2091</div>
+        </div>
+      </article>
+
+      <!-- Cancelación enviada: taller canceló al usuario -->
+      <article class="notif-item sent">
+        <div class="notif-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-head">
+            <div class="notif-title">Cancelación enviada a Martin Suarez</div>
+            <span class="notif-badge sent">Cancelación enviada</span>
+          </div>
+          <div class="notif-service">Servicio: Cambio de aceite</div>
+          <div class="notif-detail-row">
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              12/06/2026
+            </span>
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              11:30 h
+            </span>
+          </div>
+          <div class="notif-reason">Reprogramación por falta de repuesto disponible en stock.</div>
+          <div class="notif-sent">Enviado a las 10:28 h · Reserva #A-2095</div>
+        </div>
+      </article>
+
+      <!-- Segunda cancelación recibida -->
+      <article class="notif-item received">
+        <div class="notif-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-head">
+            <div class="notif-title">Juan Perez canceló su reserva</div>
+            <span class="notif-badge received">Cancelación recibida</span>
+          </div>
+          <div class="notif-service">Servicio: Revisión de frenos</div>
+          <div class="notif-detail-row">
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              10/06/2026
+            </span>
+            <span class="notif-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              09:00 h
+            </span>
+          </div>
+          <div class="notif-reason">El usuario indicó que su vehículo fue revisado en otro taller.</div>
+          <div class="notif-sent">Recibido a las 08:41 h · Reserva #A-2083</div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+  var CANCEL_NOTIFICATIONS_KEY = 'autoserviceTallerCancelNotifications';
+  var notifList = document.getElementById('notifications-list');
+
+  function formatDate(iso) {
+    if (!iso || iso.indexOf('-') === -1) return iso || '-';
+    var p = iso.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  function buildCard(item) {
+    var title = (item.title || '').toLowerCase();
+    var isReceived = (item.type || '').indexOf('receiv') !== -1;
+    var isModify   = item.previousTime || title.indexOf('cambio') !== -1 || title.indexOf('horario') !== -1;
+
+    var cssType, badgeLabel, titleText, iconHtml;
+
+    if (isReceived) {
+      cssType    = 'received';
+      badgeLabel = 'Cancelación recibida';
+      titleText  = (item.user || 'Usuario') + ' canceló su reserva';
+      iconHtml   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    } else if (isModify) {
+      cssType    = 'sent';
+      badgeLabel = 'Cambio de horario enviado';
+      titleText  = 'Cambio de horario enviado a ' + (item.user || 'usuario');
+      iconHtml   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+    } else {
+      cssType    = 'sent';
+      badgeLabel = 'Cancelación enviada';
+      titleText  = 'Cancelación enviada a ' + (item.user || 'usuario');
+      iconHtml   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+    }
+
+    // Mostrar cambio de hora si aplica
+    var timeHtml;
+    if (isModify && item.previousTime) {
+      timeHtml =
+        '<span class="notif-chip" style="gap:0.4rem;">'
+        + '<span style="text-decoration:line-through;opacity:0.6;">' + item.previousTime + ' h</span>'
+        + '<span style="color:var(--blue);font-weight:700;">→ ' + (item.time || '-') + ' h</span>'
+        + '</span>';
+    } else {
+      timeHtml =
+        '<span class="notif-chip">'
+        + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+        + (item.time || '-') + ' h'
+        + '</span>';
+    }
+
+    var el = document.createElement('article');
+    el.className = 'notif-item ' + cssType;
+    el.innerHTML =
+      '<div class="notif-icon">' + iconHtml + '</div>'
+      + '<div class="notif-content">'
+      +   '<div class="notif-head">'
+      +     '<div class="notif-title">' + titleText + '</div>'
+      +     '<span class="notif-badge ' + cssType + '">' + badgeLabel + '</span>'
+      +   '</div>'
+      +   '<div class="notif-service">Servicio: ' + (item.service || '-') + '</div>'
+      +   '<div class="notif-detail-row">'
+      +     '<span class="notif-chip">'
+      +       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+      +       formatDate(item.date)
+      +     '</span>'
+      +     timeHtml
+      +   '</div>'
+      +   '<div class="notif-reason">' + (item.reason || '-') + '</div>'
+      +   '<div class="notif-sent">Registrado a las ' + (item.sentAt || '-') + ' · Reserva #' + (item.id || '-') + '</div>'
+      + '</div>';
+    return el;
+  }
+
+  function loadReal() {
+    var real = [];
+    try {
+      var raw = localStorage.getItem(CANCEL_NOTIFICATIONS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) real = parsed;
+      }
+    } catch (e) { return; }
+    if (real.length === 0) return;
+
+    notifList.innerHTML = '';
+    real.slice().reverse().forEach(function(item) {
+      try { notifList.appendChild(buildCard(item)); } catch(e) {}
+    });
+  }
+
+  loadReal();
+  window.addEventListener('storage', function(e) {
+    if (e.key === CANCEL_NOTIFICATIONS_KEY) loadReal();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService – Buscar servicios</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 2rem 1.5rem 2.5rem;
+  }
+
+  .page { width: 100%; max-width: 940px; margin: 0 auto; }
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  .topbar {
+    margin-bottom: 1rem;
+  }
+
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+  .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 1.2rem;
+  }
+
+  .search-row {
+    margin-bottom: 0.85rem;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    max-width: 480px;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: var(--green); }
+  .search-bar input {
+    border: none;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text);
+    outline: none;
+    flex: 1;
+  }
+  .search-bar input::placeholder { color: #9ca3af; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .chip {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .chip:hover:not(.active) { border-color: var(--green); color: var(--green); }
+
+  .result-count { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.85rem; font-weight: 500; }
+
+  .talleres-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .taller-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.12s;
+  }
+  .taller-card:hover {
+    box-shadow: 0 6px 20px rgba(45,122,79,0.12);
+    border-color: var(--green);
+    transform: translateY(-1px);
+  }
+  .taller-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem; }
+  .taller-nombre { font-size: 0.97rem; font-weight: 700; color: var(--text); }
+  .rating { display: flex; align-items: center; gap: 0.25rem; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .star { color: #f59e0b; }
+  .taller-ubicacion { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+  .taller-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 500; background: var(--green); color: #fff; }
+  .empty-state { display: none; flex-direction: column; align-items: center; padding: 2.5rem 1rem; gap: 10px; color: var(--text-muted); text-align: center; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <nav class="quick-nav" aria-label="Navegación principal del cliente">
+    <span class="nav-brand">
+      <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+        <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+        <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+        <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+      </svg>
+      AutoService
+    </span>
+    <a class="quick-link" href="./panelCliente.html">Inicio</a>
+    <a class="quick-link" href="./buscarServicios.html">Buscar servicios</a>
+    <a class="quick-link" href="./misReservas.html">Mis reservas</a>
+    <a class="quick-link" href="./notificacionesUsuario.html">Notificaciones</a>
+    <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+  </nav>
+
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:0.6rem;">
+      <div style="width:32px;height:32px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <h1>Buscar servicios</h1>
+    </div>
+    <p class="subtitle">Encontrá talleres por zona y filtrá por tipo de servicio.</p>
+  </div>
+
+  <section class="card">
+    <div class="search-row">
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Buscar por zona o servicio" oninput="filtrar()">
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip active" onclick="seleccionarChip(this, 'Todos')">Todos</span>
+      <span class="chip" onclick="seleccionarChip(this, 'Mecánica')">Mecánica</span>
+      <span class="chip" onclick="seleccionarChip(this, 'Gomería')">Gomería</span>
+      <span class="chip" onclick="seleccionarChip(this, 'Chapería')">Chapería</span>
+      <span class="chip" onclick="seleccionarChip(this, 'Electricidad')">Electricidad</span>
+    </div>
+
+    <p class="result-count" id="result-count">5 talleres encontrados cerca de vos</p>
+
+    <div class="talleres-list" id="talleres-list">
+      <div class="taller-card" data-tags="Mecánica,Gomería" data-nombre="Taller El Gaucho" data-zona="Pocitos" data-service="si" data-marcas="Volkswagen,Toyota,Ford" data-rating="4.8" data-distancia="1.2 km" onclick="abrirDetalle(this)">
+        <div class="taller-top"><span class="taller-nombre">Taller El Gaucho</span><span class="rating"><span class="star">★</span> 4.8</span></div>
+        <div class="taller-ubicacion">
+          <svg width="12" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Pocitos — 1.2 km
+        </div>
+        <div class="taller-tags"><span class="tag">Mecánica</span><span class="tag">Gomería</span></div>
+      </div>
+      <div class="taller-card" data-tags="Chapería" data-nombre="AutoFix Cordón" data-zona="Cordón" data-service="si" data-marcas="Chevrolet,Nissan" data-rating="4.5" data-distancia="2.1 km" onclick="abrirDetalle(this)">
+        <div class="taller-top"><span class="taller-nombre">AutoFix Cordón</span><span class="rating"><span class="star">★</span> 4.5</span></div>
+        <div class="taller-ubicacion">
+          <svg width="12" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Cordón — 2.1 km
+        </div>
+        <div class="taller-tags"><span class="tag">Chapería</span></div>
+      </div>
+      <div class="taller-card" data-tags="Gomería" data-nombre="Gomería Palermo" data-zona="Palermo" data-service="no" data-marcas="" data-rating="4.2" data-distancia="3.0 km" onclick="abrirDetalle(this)">
+        <div class="taller-top"><span class="taller-nombre">Gomería Palermo</span><span class="rating"><span class="star">★</span> 4.2</span></div>
+        <div class="taller-ubicacion">
+          <svg width="12" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Palermo — 3.0 km
+        </div>
+        <div class="taller-tags"><span class="tag">Gomería</span></div>
+      </div>
+      <div class="taller-card" data-tags="Mecánica,Electricidad" data-nombre="Mecánica Integral" data-zona="Prado" data-service="si" data-marcas="Honda,Toyota" data-rating="4.6" data-distancia="3.8 km" onclick="abrirDetalle(this)">
+        <div class="taller-top"><span class="taller-nombre">Mecánica Integral</span><span class="rating"><span class="star">★</span> 4.6</span></div>
+        <div class="taller-ubicacion">
+          <svg width="12" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Prado — 3.8 km
+        </div>
+        <div class="taller-tags"><span class="tag">Mecánica</span><span class="tag">Electricidad</span></div>
+      </div>
+      <div class="taller-card" data-tags="Electricidad,Chapería" data-nombre="TallerTech Centro" data-zona="Centro" data-service="si" data-marcas="Ford,Fiat" data-rating="4.0" data-distancia="4.5 km" onclick="abrirDetalle(this)">
+        <div class="taller-top"><span class="taller-nombre">TallerTech Centro</span><span class="rating"><span class="star">★</span> 4.0</span></div>
+        <div class="taller-ubicacion">
+          <svg width="12" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Centro — 4.5 km
+        </div>
+        <div class="taller-tags"><span class="tag">Electricidad</span><span class="tag">Chapería</span></div>
+      </div>
+    </div>
+
+    <div class="empty-state" id="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <p>No se encontraron talleres<br>con ese criterio de búsqueda.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  let categoriaActiva = 'Todos';
+
+  function abrirDetalle(card) {
+    const params = new URLSearchParams({
+      nombre: card.dataset.nombre || '',
+      zona: card.dataset.zona || '',
+      tags: card.dataset.tags || '',
+      service: card.dataset.service || 'si',
+      marcas: card.dataset.marcas || '',
+      rating: card.dataset.rating || '4.8',
+      distancia: card.dataset.distancia || ''
+    });
+    window.location.href = './detalleDelTaller.html?' + params.toString();
+  }
+
+  function seleccionarChip(el, categoria) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    categoriaActiva = categoria;
+    filtrar();
+  }
+
+  function filtrar() {
+    const texto = document.getElementById('search-input').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.taller-card');
+    let visibles = 0;
+    cards.forEach(card => {
+      const tags = card.dataset.tags;
+      const nombre = card.dataset.nombre.toLowerCase();
+      const zona = card.dataset.zona.toLowerCase();
+      const matchCategoria = categoriaActiva === 'Todos' || tags.includes(categoriaActiva);
+      const matchTexto = texto === '' || nombre.includes(texto) || zona.includes(texto) || tags.toLowerCase().includes(texto);
+      if (matchCategoria && matchTexto) { card.style.display = 'block'; visibles++; }
+      else { card.style.display = 'none'; }
+    });
+    const countEl = document.getElementById('result-count');
+    const emptyEl = document.getElementById('empty-state');
+    if (visibles === 0) {
+      countEl.style.display = 'none';
+      emptyEl.style.display = 'flex';
+    } else {
+      countEl.style.display = 'block';
+      emptyEl.style.display = 'none';
+      countEl.textContent = `${visibles} taller${visibles !== 1 ? 'es' : ''} encontrado${visibles !== 1 ? 's' : ''} cerca de vos`;
+    }
+  }
+
+  filtrar();
+</script>
+</body>
+</html>

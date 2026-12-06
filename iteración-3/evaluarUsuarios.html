@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoService - Evaluar usuarios</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #16181d;
+    --text-muted: #667085;
+    --border: #d8dde5;
+    --accent: #23334d;
+    --accent-soft: #edf1f7;
+    --green: #2d7a4f;
+    --green-soft: #eaf6ef;
+    --amber: #9a6700;
+    --amber-soft: #fff3d6;
+    --red: #a34747;
+    --red-soft: #fcecec;
+    --shadow: 0 16px 36px rgba(22, 24, 29, 0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(circle at top right, rgba(45, 122, 79, 0.08), transparent 30%),
+      linear-gradient(180deg, #fcfdff 0%, var(--bg) 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem 1.5rem 2.5rem;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .topbar > div {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-top: 0.4rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: -1;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    text-decoration: none;
+    padding: 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .back-link:hover {
+    border-color: var(--accent);
+    background: #f7f9fc;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 1.2rem;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .evaluation-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0.95rem;
+  }
+
+  .evaluation-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 0.35rem;
+  }
+
+  .evaluation-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .evaluation-meta {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.26rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+
+  .evaluation-detail,
+  .eval-note {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .evaluation-detail.alert {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .eval-note {
+    margin-top: 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .eval-form {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.7rem;
+  }
+
+  .eval-field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .eval-field label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .eval-field select,
+  .eval-field textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-size: 0.84rem;
+    padding: 0.55rem 0.6rem;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .eval-field textarea {
+    min-height: 68px;
+    resize: vertical;
+  }
+
+  .eval-summary {
+    margin-top: 0.7rem;
+    padding-left: 1.1rem;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .eval-summary li + li {
+    margin-top: 0.3rem;
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  .service-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .service-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #f7f9fc;
+  }
+
+  .service-btn[disabled] {
+    background: #eef2f6;
+    border-color: #d9e0e8;
+    color: #8a96a3;
+    cursor: not-allowed;
+  }
+
+  .service-btn[disabled]:hover {
+    background: #eef2f6;
+    border-color: #d9e0e8;
+    color: #8a96a3;
+  }
+
+  .is-hidden { display: none; }
+
+  /* Sección evaluaciones recibidas */
+  .section-label {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;
+  }
+  .received-item {
+    background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 16px; padding: 0.95rem;
+  }
+  .received-head {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 0.75rem; margin-bottom: 0.3rem;
+  }
+  .received-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .received-meta { font-size: 0.83rem; color: var(--text-muted); margin-top: 0.15rem; }
+  .received-comment {
+    font-size: 0.84rem; color: var(--text-muted); margin: 0.45rem 0;
+    font-style: italic; line-height: 1.45;
+  }
+  .stars-display { color: #f59e0b; font-size: 0.88rem; letter-spacing: 1px; }
+  .dispute-panel {
+    display: none; margin-top: 0.75rem; padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+  }
+  .dispute-panel.open { display: block; }
+  .dispute-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem; }
+  .dispute-panel textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 0.6rem 0.75rem; font-family: 'Inter', sans-serif;
+    font-size: 0.85rem; color: var(--text); resize: vertical;
+    min-height: 60px; outline: none; background: #fff; margin-bottom: 0.55rem;
+    transition: border-color 0.2s;
+  }
+  .dispute-panel textarea:focus { border-color: var(--amber); }
+  .dispute-panel textarea::placeholder { color: #9ca3af; }
+  .dispute-btns { display: flex; gap: 0.5rem; }
+  .btn-dispute-open {
+    border: 1px solid var(--amber-soft); background: var(--amber-soft);
+    color: var(--amber); border-radius: 10px;
+    padding: 0.42rem 0.75rem; font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .btn-dispute-open:hover { background: #ffe9a0; }
+  .btn-dispute-submit {
+    border: none; background: var(--amber); color: #fff;
+    border-radius: 10px; padding: 0.42rem 0.85rem;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .btn-dispute-submit:hover { background: #7a5200; }
+  .btn-dispute-cancel {
+    border: 1px solid var(--border); background: #fff; color: var(--text-muted);
+    border-radius: 10px; padding: 0.42rem 0.75rem;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .dispute-sent { font-size: 0.8rem; color: var(--green); font-weight: 600; margin-top: 0.4rem; }
+
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(216, 221, 229, 0.95);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow);
+  }
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .quick-link:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--green);
+    padding-right: 0.8rem;
+    border-right: 1.5px solid var(--border);
+    margin-right: 0.2rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  /* Pestañas */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover:not(.active) {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .tab-btn.active {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: var(--green-dark);
+  }
+  .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    border-radius: 999px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+  }
+  .tab-btn:not(.active) .tab-badge {
+    background: var(--border);
+    color: var(--text-muted);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  @media (max-width: 760px) {
+    body { padding: 1rem 0.75rem 1.4rem; }
+    .tab-btn { font-size: 0.8rem; padding: 0.5rem 0.85rem; }
+  }
+
+  @media (min-width: 480px) {
+    body { padding: 2rem; }
+  }
+
+  @media (min-width: 768px) {
+    body { background: var(--bg-subtle); }
+    .screen, .card, .wrap, .container, .page {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="quick-nav" aria-label="Navegación principal del taller">
+      <span class="nav-brand">
+        <svg width="26" height="19" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="28" width="58" height="18" rx="5" fill="#1a5c38"/>
+          <path d="M14 28 L20 14 H52 L60 28" fill="#1a5c38" stroke="#1a5c38" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="18" cy="46" r="4" fill="#0f3d26"/>
+          <circle cx="54" cy="46" r="4" fill="#0f3d26"/>
+          <rect x="22" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+          <rect x="38" y="16" width="12" height="8" rx="2" fill="#7dd3b0"/>
+        </svg>
+        AutoService
+      </span>
+      <a class="quick-link" href="./taller.html">Inicio</a>
+      <a class="quick-link" href="./miTaller.html">Mi taller</a>
+      <a class="quick-link" href="./serviciosPublicados.html">Servicios</a>
+      <a class="quick-link" href="./agendaDiaria.html">Agenda</a>
+      <a class="quick-link" href="./notificacionesTaller.html">Notificaciones</a>
+      <a class="quick-link" href="./evaluarUsuarios.html">Evaluaciones</a>
+      <a class="quick-link" href="./autoservice.html">Cerrar sesión</a>
+    </nav>
+    <div class="topbar">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem;">
+          <div style="width:32px;height:32px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green);flex-shrink:0;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h1>Evaluaciones</h1>
+        </div>
+        <p class="subtitle">Evaluá a tus clientes y revisá las reseñas que recibiste.</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="evaluar" onclick="switchTab('evaluar')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Evaluar clientes
+        <span class="tab-badge">2</span>
+      </button>
+      <button class="tab-btn" data-tab="resenas" onclick="switchTab('resenas')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Mis reseñas
+        <span class="tab-badge">3</span>
+      </button>
+    </div>
+
+    <div class="tab-panel active" id="tab-evaluar">
+    <section class="card">
+      <div class="list">
+
+        <!-- HABILITADA: Martin R. -->
+        <div class="evaluation-item" id="item-a1032">
+          <div class="evaluation-head">
+            <div>
+              <div class="evaluation-title">Cambio de aceite · Cliente: Martin R.</div>
+              <div class="evaluation-meta">Reserva #A-1032 · Servicio realizado</div>
+            </div>
+            <span class="tag green" id="tag-a1032">Habilitada</span>
+          </div>
+
+          <!-- Panel de evaluación (oculto por defecto) -->
+          <div id="panel-a1032" style="display:none; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+            <div class="eval-form">
+              <div class="eval-field">
+                <label>Puntualidad</label>
+                <select id="punt-a1032">
+                  <option value="">Seleccionar</option>
+                  <option value="En tiempo">En tiempo</option>
+                  <option value="Moderado">Moderado</option>
+                  <option value="Atrasado">Atrasado</option>
+                </select>
+              </div>
+              <div class="eval-field">
+                <label>Comportamiento</label>
+                <select id="comp-a1032">
+                  <option value="">Seleccionar</option>
+                  <option value="Excelente">Excelente</option>
+                  <option value="Correcto">Correcto</option>
+                  <option value="Inadecuado">Inadecuado</option>
+                </select>
+              </div>
+              <div class="eval-field">
+                <label>Comentario <span style="font-weight:400;color:var(--text-muted)">(opcional)</span></label>
+                <textarea id="com-a1032" placeholder="Observaciones del cliente…"></textarea>
+              </div>
+            </div>
+            <div class="eval-note" style="margin-top:0.5rem;">Al confirmar, la evaluación quedará visible en el perfil público del cliente.</div>
+            <div class="item-actions" style="margin-top:0.65rem;">
+              <button class="service-btn" type="button" onclick="cerrarEval('a1032')">Cancelar</button>
+              <button class="service-btn primary" type="button" onclick="confirmarEval('a1032','Martin R.','Cambio de aceite')">Confirmar evaluación</button>
+            </div>
+          </div>
+
+          <div class="item-actions" id="actions-a1032">
+            <button class="service-btn" type="button" onclick="abrirEval('a1032')">Evaluar usuario</button>
+          </div>
+        </div>
+
+        <!-- HABILITADA: Carlos M. -->
+        <div class="evaluation-item" id="item-a1041">
+          <div class="evaluation-head">
+            <div>
+              <div class="evaluation-title">Revisión de frenos · Cliente: Carlos M.</div>
+              <div class="evaluation-meta">Reserva #A-1041 · Servicio realizado</div>
+            </div>
+            <span class="tag green" id="tag-a1041">Habilitada</span>
+          </div>
+
+          <div id="panel-a1041" style="display:none; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+            <div class="eval-form">
+              <div class="eval-field">
+                <label>Puntualidad</label>
+                <select id="punt-a1041">
+                  <option value="">Seleccionar</option>
+                  <option value="En tiempo">En tiempo</option>
+                  <option value="Moderado">Moderado</option>
+                  <option value="Atrasado">Atrasado</option>
+                </select>
+              </div>
+              <div class="eval-field">
+                <label>Comportamiento</label>
+                <select id="comp-a1041">
+                  <option value="">Seleccionar</option>
+                  <option value="Excelente">Excelente</option>
+                  <option value="Correcto">Correcto</option>
+                  <option value="Inadecuado">Inadecuado</option>
+                </select>
+              </div>
+              <div class="eval-field">
+                <label>Comentario <span style="font-weight:400;color:var(--text-muted)">(opcional)</span></label>
+                <textarea id="com-a1041" placeholder="Observaciones del cliente…"></textarea>
+              </div>
+            </div>
+            <div class="eval-note" style="margin-top:0.5rem;">Al confirmar, la evaluación quedará visible en el perfil público del cliente.</div>
+            <div class="item-actions" style="margin-top:0.65rem;">
+              <button class="service-btn" type="button" onclick="cerrarEval('a1041')">Cancelar</button>
+              <button class="service-btn primary" type="button" onclick="confirmarEval('a1041','Carlos M.','Revisión de frenos')">Confirmar evaluación</button>
+            </div>
+          </div>
+
+          <div class="item-actions" id="actions-a1041">
+            <button class="service-btn" type="button" onclick="abrirEval('a1041')">Evaluar usuario</button>
+          </div>
+        </div>
+
+        <!-- BLOQUEADA: Valentina F. -->
+        <div class="evaluation-item">
+          <div class="evaluation-head">
+            <div>
+              <div class="evaluation-title">Diagnóstico computarizado · Cliente: Valentina F.</div>
+              <div class="evaluation-meta">Reserva #A-1048 · Servicio pendiente</div>
+            </div>
+            <span class="tag amber">Bloqueada</span>
+          </div>
+          <div class="evaluation-detail alert">No se puede evaluar porque el servicio aún no fue realizado.</div>
+          <div class="item-actions">
+            <button class="service-btn" type="button" disabled>Evaluar usuario</button>
+          </div>
+        </div>
+
+        <!-- EVALUADA: Lucía S. -->
+        <div class="evaluation-item">
+          <div class="evaluation-head">
+            <div>
+              <div class="evaluation-title">Cambio de neumático · Cliente: Lucía S.</div>
+              <div class="evaluation-meta">Reserva #A-1007 · Servicio realizado</div>
+            </div>
+            <span class="tag">Evaluada</span>
+          </div>
+          <ul class="eval-summary">
+            <li><strong>Puntualidad:</strong> En tiempo.</li>
+            <li><strong>Comportamiento:</strong> Correcto.</li>
+            <li><strong>Comentario:</strong> Cliente cordial y puntual. Coordinación sin inconvenientes.</li>
+          </ul>
+          <div class="item-actions">
+            <button class="service-btn" type="button" disabled>Ya evaluada</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+    </div><!-- /tab-evaluar -->
+
+    <div class="tab-panel" id="tab-resenas">
+    <section class="card">
+      <p class="section-label">Reseñas que recibiste de clientes</p>
+      <div class="list">
+
+        <div class="received-item">
+          <div class="received-head">
+            <div>
+              <div class="received-title">Laura P. · Revisión de frenos</div>
+              <div class="received-meta">Reserva #A-1019 · 10 jun 2026</div>
+            </div>
+            <span class="stars-display">★★★☆☆</span>
+          </div>
+          <div class="received-comment">"Tardó más de lo estimado y el precio fue mayor al publicado."</div>
+          <div class="item-actions" id="actions-a1019">
+            <button class="btn-dispute-open" type="button" onclick="abrirDisputa('a1019', 'Laura P.', 'Revisión de frenos', 3, 'Tardó más de lo estimado y el precio fue mayor al publicado.')">Disputar evaluación</button>
+          </div>
+          <div class="dispute-panel" id="dispute-a1019">
+            <p class="dispute-label">Explicá tu versión del servicio para que el administrador pueda arbitrar</p>
+            <textarea id="texto-a1019" placeholder="Ej: El precio publicado no incluye mano de obra adicional por desgaste detectado, lo cual se informó al cliente antes de proceder..."></textarea>
+            <div class="dispute-btns">
+              <button class="btn-dispute-cancel" type="button" onclick="cerrarDisputa('a1019')">Cancelar</button>
+              <button class="btn-dispute-submit" type="button" onclick="enviarDisputa('a1019', 'Laura P.', 'Revisión de frenos', 3)">Enviar disputa</button>
+            </div>
+            <p class="dispute-sent is-hidden" id="sent-a1019">✓ Disputa enviada. El administrador revisará ambas versiones.</p>
+          </div>
+        </div>
+
+        <div class="received-item">
+          <div class="received-head">
+            <div>
+              <div class="received-title">Rodrigo V. · Alineación y balanceo</div>
+              <div class="received-meta">Reserva #A-1008 · 5 jun 2026</div>
+            </div>
+            <span class="stars-display">★★★★☆</span>
+          </div>
+          <div class="received-comment">"Buen trabajo, aunque hubo una demora de media hora."</div>
+          <div class="item-actions" id="actions-a1008">
+            <button class="btn-dispute-open" type="button" onclick="abrirDisputa('a1008', 'Rodrigo V.', 'Alineación y balanceo', 4, 'Buen trabajo, aunque hubo una demora de media hora.')">Disputar evaluación</button>
+          </div>
+          <div class="dispute-panel" id="dispute-a1008">
+            <p class="dispute-label">Explicá tu versión del servicio</p>
+            <textarea id="texto-a1008" placeholder="Ej: La demora se debió a que el vehículo presentó desgaste adicional no detectado en la revisión inicial..."></textarea>
+            <div class="dispute-btns">
+              <button class="btn-dispute-cancel" type="button" onclick="cerrarDisputa('a1008')">Cancelar</button>
+              <button class="btn-dispute-submit" type="button" onclick="enviarDisputa('a1008', 'Rodrigo V.', 'Alineación y balanceo', 4)">Enviar disputa</button>
+            </div>
+            <p class="dispute-sent is-hidden" id="sent-a1008">✓ Disputa enviada. El administrador revisará ambas versiones.</p>
+          </div>
+        </div>
+
+        <div class="received-item">
+          <div class="received-head">
+            <div>
+              <div class="received-title">Martin R. · Cambio de aceite</div>
+              <div class="received-meta">Reserva #A-1032 · 2 jun 2026</div>
+            </div>
+            <span class="stars-display">★★★★★</span>
+          </div>
+          <div class="received-comment">"Excelente atención, puntual y muy prolijo."</div>
+          <div class="item-actions">
+            <button class="service-btn" type="button" disabled>Sin disputa</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    </section>
+    </div><!-- /tab-resenas -->
+
+  </main>
+
+  <script>
+    // Pestañas
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(function(b) {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(function(p) {
+        p.classList.toggle('active', p.id === 'tab-' + tab);
+      });
+    }
+
+    // Evaluar usuario
+    var EVAL_KEY = 'autoservice_evaluaciones_clientes';
+
+    // Definición de items evaluables (para restaurar estado al recargar)
+    var EVALUABLES = [
+      { id: 'a1032', cliente: 'Martin R.', servicio: 'Cambio de aceite' },
+      { id: 'a1041', cliente: 'Carlos M.', servicio: 'Revisión de frenos' }
+    ];
+
+    function actualizarBadge() {
+      var evals = [];
+      try { evals = JSON.parse(localStorage.getItem(EVAL_KEY) || '[]'); } catch(e) {}
+      var evaluados = evals.map(function(e) { return e.id; });
+      var pendientes = EVALUABLES.filter(function(d) { return evaluados.indexOf(d.id) === -1; }).length;
+      var badge = document.querySelector('[data-tab="evaluar"] .tab-badge');
+      if (badge) badge.textContent = pendientes;
+    }
+
+    function marcarEvaluada(id, puntualidad, comportamiento, comentario) {
+      var item = document.getElementById('item-' + id);
+      if (!item) return;
+      document.getElementById('panel-' + id).style.display = 'none';
+      document.getElementById('actions-' + id).style.display = 'none';
+      document.getElementById('tag-' + id).textContent = 'Evaluada';
+      document.getElementById('tag-' + id).className = 'tag';
+
+      if (!item.querySelector('.eval-summary')) {
+        var summary = document.createElement('ul');
+        summary.className = 'eval-summary';
+        summary.innerHTML =
+          '<li><strong>Puntualidad:</strong> ' + puntualidad + '.</li>' +
+          '<li><strong>Comportamiento:</strong> ' + comportamiento + '.</li>' +
+          (comentario ? '<li><strong>Comentario:</strong> ' + comentario + '.</li>' : '');
+        item.appendChild(summary);
+      }
+
+      if (!item.querySelector('.eval-done-btn')) {
+        var doneBtn = document.createElement('div');
+        doneBtn.className = 'item-actions eval-done-btn';
+        doneBtn.innerHTML = '<button class="service-btn" type="button" disabled>Ya evaluada</button>';
+        item.appendChild(doneBtn);
+      }
+    }
+
+    function cargarEvaluaciones() {
+      var evals = [];
+      try { evals = JSON.parse(localStorage.getItem(EVAL_KEY) || '[]'); } catch(e) {}
+      evals.forEach(function(ev) {
+        marcarEvaluada(ev.id, ev.puntualidad, ev.comportamiento, ev.comentario);
+      });
+      actualizarBadge();
+    }
+
+    function abrirEval(id) {
+      document.getElementById('panel-' + id).style.display = 'block';
+      document.getElementById('actions-' + id).style.display = 'none';
+    }
+
+    function cerrarEval(id) {
+      document.getElementById('panel-' + id).style.display = 'none';
+      document.getElementById('actions-' + id).style.display = '';
+    }
+
+    function confirmarEval(id, cliente, servicio) {
+      var puntualidad   = document.getElementById('punt-' + id).value;
+      var comportamiento = document.getElementById('comp-' + id).value;
+      var comentario    = (document.getElementById('com-' + id).value || '').trim();
+
+      if (!puntualidad || !comportamiento) {
+        alert('Seleccioná puntualidad y comportamiento antes de confirmar.');
+        return;
+      }
+
+      // Guardar en localStorage
+      var evals = [];
+      try { evals = JSON.parse(localStorage.getItem(EVAL_KEY) || '[]'); } catch(e) {}
+      evals.push({
+        id: id, cliente: cliente, servicio: servicio,
+        puntualidad: puntualidad, comportamiento: comportamiento,
+        comentario: comentario, fecha: new Date().toLocaleDateString('es-UY')
+      });
+      localStorage.setItem(EVAL_KEY, JSON.stringify(evals));
+
+      // Actualizar UI: mostrar resumen
+      var item = document.getElementById('item-' + id);
+      document.getElementById('panel-' + id).style.display = 'none';
+      document.getElementById('actions-' + id).style.display = 'none';
+      document.getElementById('tag-' + id).textContent = 'Evaluada';
+      document.getElementById('tag-' + id).className = 'tag';
+
+      var summary = document.createElement('ul');
+      summary.className = 'eval-summary';
+      summary.innerHTML =
+        '<li><strong>Puntualidad:</strong> ' + puntualidad + '.</li>' +
+        '<li><strong>Comportamiento:</strong> ' + comportamiento + '.</li>' +
+        (comentario ? '<li><strong>Comentario:</strong> ' + comentario + '.</li>' : '');
+      item.appendChild(summary);
+
+      var doneBtn = document.createElement('div');
+      doneBtn.className = 'item-actions';
+      doneBtn.innerHTML = '<button class="service-btn" type="button" disabled>Ya evaluada</button>';
+      item.appendChild(doneBtn);
+
+      actualizarBadge();
+    }
+
+    // Inicializar al cargar la página
+    cargarEvaluaciones();
+
+    // Disputas
+    var DISPUTES_KEY = 'autoserviceAdminDisputes';
+    var HISTORY_KEY = 'autoserviceAdminHistory';
+    var tallerNombre = '';
+    try {
+      var p = JSON.parse(localStorage.getItem('autoserviceTallerProfile') || '{}');
+      tallerNombre = p.nombre || 'Taller El Gaucho';
+    } catch(e) { tallerNombre = 'Taller El Gaucho'; }
+
+    function readJson(key, fb) {
+      try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch(e) { return fb; }
+    }
+
+    function abrirDisputa(id, user, service, score, comment) {
+      document.querySelectorAll('.dispute-panel').forEach(function(p) { p.classList.remove('open'); });
+      document.getElementById('dispute-' + id).classList.add('open');
+    }
+
+    function cerrarDisputa(id) {
+      document.getElementById('dispute-' + id).classList.remove('open');
+    }
+
+    function enviarDisputa(id, user, service, userScore) {
+      var texto = (document.getElementById('texto-' + id).value || '').trim();
+      if (!texto) {
+        document.getElementById('texto-' + id).focus();
+        return;
+      }
+
+      var disputes = readJson(DISPUTES_KEY, []);
+      var yaExiste = disputes.some(function(d) { return d.id === 'dsp-taller-' + id; });
+      if (!yaExiste) {
+        disputes.push({
+          id: 'dsp-taller-' + id,
+          workshop: tallerNombre,
+          user: user,
+          service: service,
+          userScore: userScore,
+          userComment: document.getElementById('texto-' + id).getAttribute('data-user-comment') || '(sin comentario del cliente)',
+          workshopScore: 5,
+          workshopComment: texto,
+          status: 'Pendiente',
+          resolved: false,
+          resolution: null
+        });
+        localStorage.setItem(DISPUTES_KEY, JSON.stringify(disputes));
+      }
+
+      document.getElementById('dispute-' + id).classList.remove('open');
+      document.getElementById('sent-' + id).classList.remove('is-hidden');
+      var actionsEl = document.getElementById('actions-' + id);
+      if (actionsEl) actionsEl.innerHTML = '<button class="service-btn" type="button" disabled>Disputa enviada</button>';
+    }
+  </script>
+</body>
+</html>
