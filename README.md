@@ -5,7 +5,6 @@ El objetivo del proyecto es aprender prácticas de gestión ágil mediante su ap
 # Indice
 
 - [Prácticas de ingeniería de software ágil](#prácticas-de-ingeniería-de-software-ágil)
-- [Integrantes del equipo](#integrantes-del-equipo)
 - [Iteraciones y esfuerzo](#iteraciones-y-esfuerzo)
 - [Mejoras y ajustes principales a los entregables de cada iteración](#mejoras-y-ajustes-principales-a-los-entregables-de-cada-iteración)
 - [Reflexiones y aprendizajes finales de los resultados del proyecto](#reflexiones-y-aprendizajes-finales-de-los-resultados-del-proyecto)
